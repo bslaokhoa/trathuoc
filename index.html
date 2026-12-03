@@ -551,6 +551,18 @@
             </div>
           </div>
 
+          <div id="egfrBsaCard" class="calc-res-card hidden">
+            <div class="calc-res-head">
+              <span>eGFR tuyệt đối (hiệu chỉnh BSA)</span>
+              <span id="bsaBadge" class="stage-pill"></span>
+            </div>
+            <div class="calc-res-val" id="egfrBsaVal">— <small>mL/phút</small></div>
+            <div class="calc-res-sub" id="egfrBsaSub">Quy đổi theo diện tích da thực Mosteller (KDIGO 2024).</div>
+            <div>
+              <button id="applyEgfrBsaBtn" type="button" class="btn btn-sm hidden">Dùng eGFR (BSA) lọc thuốc</button>
+            </div>
+          </div>
+
           <div class="calc-res-card">
             <div class="calc-res-head">
               <span>CrCl (Cockcroft-Gault)</span>
@@ -1029,6 +1041,7 @@
 
     let lastCalcEgfr = null;
     let lastCalcEgfrCys = null;
+    let lastCalcEgfrBsa = null;
     let lastCalcCrcl = null;
 
     function getKdigoStage(val) {
@@ -1055,7 +1068,10 @@
 
       lastCalcEgfr = null;
       lastCalcEgfrCys = null;
+      lastCalcEgfrBsa = null;
       lastCalcCrcl = null;
+      let rawEgfrCr = null;
+      let rawEgfrCrCys = null;
 
       // 1. eGFR CKD-EPI 2021 (Creatinine, race-free)
       if (validAge && validScr) {
@@ -1064,6 +1080,7 @@
         const sexMul = sex === "female" ? 1.012 : 1.0;
         const ratio = scrMg / kappa;
         const egfr = 142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.200) * Math.pow(0.9938, age) * sexMul;
+        rawEgfrCr = egfr;
         lastCalcEgfr = Math.round(egfr);
         const st = getKdigoStage(egfr);
 
@@ -1092,6 +1109,7 @@
         const egfrCys = 135 * Math.pow(Math.min(ratioCr, 1), alpha) * Math.pow(Math.max(ratioCr, 1), -0.544)
           * Math.pow(Math.min(ratioCys, 1), -0.323) * Math.pow(Math.max(ratioCys, 1), -0.778)
           * Math.pow(0.9961, age) * sexMul;
+        rawEgfrCrCys = egfrCys;
         lastCalcEgfrCys = Math.round(egfrCys);
         const stCys = getKdigoStage(egfrCys);
 
@@ -1106,8 +1124,27 @@
         $("applyEgfrCysBtn").classList.add("hidden");
       }
 
-      // 3. CrCl Cockcroft-Gault
+      // 2b. eGFR tuyệt đối hiệu chỉnh theo BSA (Mosteller)
       const validWeight = !Number.isNaN(weight) && weight > 0;
+      const validHeight = !Number.isNaN(heightCm) && heightCm >= 50;
+      const baseEgfr = rawEgfrCrCys !== null ? rawEgfrCrCys : rawEgfrCr;
+      if (baseEgfr !== null && validWeight && validHeight) {
+        const bsa = Math.sqrt((heightCm * weight) / 3600);
+        const egfrAbs = baseEgfr * (bsa / 1.73);
+        const srcLabel = rawEgfrCrCys !== null ? "eGFRcr-cys" : "eGFRcr";
+        lastCalcEgfrBsa = Math.round(egfrAbs);
+
+        $("egfrBsaCard").classList.remove("hidden");
+        $("bsaBadge").textContent = `BSA ${bsa.toFixed(2)} m²`;
+        $("egfrBsaVal").innerHTML = `${egfrAbs.toFixed(1)} <small>mL/phút</small>`;
+        $("egfrBsaSub").textContent = `Từ ${srcLabel} × (${bsa.toFixed(2)} / 1.73) — dùng khi chỉnh liều thuốc theo KDIGO 2024.`;
+        $("applyEgfrBsaBtn").classList.remove("hidden");
+      } else {
+        $("egfrBsaCard").classList.add("hidden");
+        $("applyEgfrBsaBtn").classList.add("hidden");
+      }
+
+      // 3. CrCl Cockcroft-Gault
       if (validAge && validScr && validWeight) {
         const sexMul = sex === "female" ? 0.85 : 1.0;
         const crclActual = ((140 - age) * weight) / (72 * scrMg) * sexMul;
@@ -1155,6 +1192,13 @@
     $("applyEgfrCysBtn").addEventListener("click", () => {
       if (lastCalcEgfrCys !== null) {
         $("gfrInput").value = lastCalcEgfrCys;
+        render();
+      }
+    });
+
+    $("applyEgfrBsaBtn").addEventListener("click", () => {
+      if (lastCalcEgfrBsa !== null) {
+        $("gfrInput").value = lastCalcEgfrBsa;
         render();
       }
     });
