@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra Cứu Thuốc Lâm Sàng — Firebase PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #15803d;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.18);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand small { display: block; font-size: 12px; color: #ccfbf1; }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #fbbf24;
+    }
+    .dot.ok { background: #4ade80; }
+    .dot.err { background: #f87171; }
+
+    .container {
+      max-width: 1180px;
+      margin: 16px auto;
+      padding: 0 14px 40px;
+    }
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .search-wrap { grid-column: 1 / -1; }
+    }
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .btn {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 12.5px; }
+
+    .renal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .renal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .renal-controls input {
+      width: 96px;
+      padding: 6px 9px;
+    }
+    .meta-info {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .drug-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .drug-sub {
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .kv {
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 4px 8px;
+    }
+    .kv-label { color: var(--muted); font-weight: 600; }
+    .renal-alert {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      max-width: 580px;
+      width: calc(100% - 24px);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-body {
+      padding: 16px 18px;
+      display: grid;
+      gap: 11px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .form-row { display: grid; gap: 4px; }
+    .form-row label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">RX</div>
+        <div>
+          <h1>Tra Cứu Thuốc Lâm Sàng</h1>
+          <small>Offline-first PWA • Đồng bộ Firebase Realtime Database (tra-thuoc)</small>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span class="pill"><span id="netDot" class="dot"></span><span id="netText">Đang kiểm tra</span></span>
+        <span class="pill"><span id="dbDot" class="dot"></span><span id="dbText">Firebase: Đang kết nối</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="searchInput" class="input" type="search" placeholder="Tìm theo hoạt chất, biệt dược, ICD-10, chỉ định... (Phím / để tìm)" autocomplete="off" />
+      </div>
+      <select id="groupFilter" class="input" style="min-width: 170px;">
+        <option value="">Tất cả nhóm thuốc</option>
+      </select>
+      <button id="addBtn" class="btn btn-primary" type="button">+ Thêm thuốc</button>
+      <button id="moreBtn" class="btn" type="button">JSON / Sao lưu</button>
+    </div>
+
+    <div class="renal-box">
+      <div class="renal-controls">
+        <strong>Mức lọc cầu thận (CrCl / eGFR):</strong>
+        <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 45" />
+        <span class="meta-info">mL/phút (để nổi bật cảnh báo chỉnh liều thận)</span>
+      </div>
+      <div id="countInfo" class="meta-info">0 thuốc</div>
+    </div>
+
+    <div id="drugList" class="grid"></div>
+  </main>
+
+  <dialog id="drugDialog">
+    <form id="drugForm" method="dialog">
+      <div class="modal-head">
+        <h2 id="dialogTitle">Thêm thuốc mới</h2>
+        <button type="button" class="btn btn-sm" id="closeDialogBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="drugId" />
+        <div class="form-row">
+          <label for="activeIngredient">Hoạt chất / Tên thuốc *</label>
+          <input id="activeIngredient" class="input" required placeholder="VD: Enoxaparin sodium" />
+        </div>
+        <div class="form-row">
+          <label for="brandNames">Biệt dược / Hàm lượng</label>
+          <input id="brandNames" class="input" placeholder="VD: Lovenox 40mg/0.4mL, Clexane" />
+        </div>
+        <div class="form-row">
+          <label for="drugGroup">Nhóm thuốc</label>
+          <input id="drugGroup" class="input" placeholder="VD: Chống đông / Tim mạch" />
+        </div>
+        <div class="form-row">
+          <label for="dosing">Liều dùng thường quy</label>
+          <textarea id="dosing" class="input" rows="2" placeholder="VD: Dự phòng huyết khối: 40mg SC x 1 lần/ngày"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="renalAdjust">Hiệu chỉnh liều theo suy thận (CrCl / eGFR)</label>
+          <textarea id="renalAdjust" class="input" rows="2" placeholder="VD: CrCl < 30 mL/phút: 30mg SC x 1 lần/ngày"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="bhytNotes">ICD-10 / Ghi chú BHYT & Lưu ý lâm sàng</label>
+          <textarea id="bhytNotes" class="input" rows="2" placeholder="VD: Theo dõi tiểu cầu; kiểm tra quy định BHYT theo mã bệnh"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelDialogBtn">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu & Đồng bộ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ioDialog">
+    <div class="modal-head">
+      <h2>Xuất / Nhập dữ liệu JSON</h2>
+      <button type="button" class="btn btn-sm" id="closeIoBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Tải xuống JSON</button>
+        <button type="button" class="btn btn-sm" id="restoreDefaultBtn">Khôi phục mẫu mặc định</button>
+      </div>
+      <div class="form-row">
+        <label for="jsonArea">Dữ liệu JSON (dán để nhập & đồng bộ lên Firebase)</label>
+        <textarea id="jsonArea" class="input" rows="10"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="closeIoBtn2">Đóng</button>
+      <button type="button" class="btn btn-primary" id="importJsonBtn">Nhập JSON</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBVOV3unOBad1b7WygXS8-D319R9zxkMps",
+      authDomain: "tra-thuoc.firebaseapp.com",
+      databaseURL: "https://tra-thuoc-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tra-thuoc",
+      storageBucket: "tra-thuoc.firebasestorage.app",
+      messagingSenderId: "347463880378",
+      appId: "1:347463880378:web:a5aafb31b1570e228a3c83"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const drugsRef = ref(db, "drugs");
+    const LOCAL_KEY = "tra_cuu_thuoc_cache_v1";
+
+    const DEFAULT_DRUGS = [
+      {
+        id: "enoxaparin",
+        activeIngredient: "Enoxaparin sodium",
+        brandNames: "Lovenox, Clexane (20mg, 40mg, 60mg)",
+        drugGroup: "Chống đông",
+        dosing: "Dự phòng huyết khối: 40mg SC x 1 lần/ngày. Điều trị: 1mg/kg SC mỗi 12h hoặc 1.5mg/kg SC mỗi 24h.",
+        renalAdjust: "CrCl < 30 mL/phút: Dự phòng 30mg SC x 1 lần/ngày; điều trị 1mg/kg SC x 1 lần/ngày.",
+        bhytNotes: "Theo dõi công thức máu / tiểu cầu; chú ý nguy cơ chảy máu ở người cao tuổi."
+      },
+      {
+        id: "apixaban",
+        activeIngredient: "Apixaban",
+        brandNames: "Eliquis (2.5mg, 5mg)",
+        drugGroup: "Chống đông (NOAC)",
+        dosing: "Rung nhĩ: 5mg PO x 2 lần/ngày.",
+        renalAdjust: "Giảm còn 2.5mg PO x 2 lần/ngày nếu >= 2 tiêu chuẩn: tuổi >= 80, cân nặng <= 60kg, Creatinine huyết thanh >= 1.5 mg/dL (133 µmol/L). Thận trọng khi CrCl 15-29 mL/phút.",
+        bhytNotes: "Kiểm tra tương tác thuốc (CYP3A4 / P-gp) và chỉ định ICD-10 theo danh mục BHYT."
+      },
+      {
+        id: "metformin",
+        activeIngredient: "Metformin hydrochloride",
+        brandNames: "Glucophage, Siofor (500mg, 850mg, 1000mg)",
+        drugGroup: "Đái tháo đường",
+        dosing: "Khởi đầu 500mg PO x 1-2 lần/ngày cùng bữa ăn, tối đa 2000-2550mg/ngày.",
+        renalAdjust: "eGFR 45-59: theo dõi chức năng thận mỗi 3-6 tháng. eGFR 30-44: tối đa 1000mg/ngày (không khởi đầu mới). eGFR < 30: chống chỉ định.",
+        bhytNotes: "Tạm ngưng khi dùng thuốc cản quang iod có nguy cơ suy thận cấp hoặc nhiễm toan lactic."
+      },
+      {
+        id: "piperacillin-tazobactam",
+        activeIngredient: "Piperacillin / Tazobactam",
+        brandNames: "Tazocin (4.5g)",
+        drugGroup: "Kháng sinh",
+        dosing: "Nhiễm khuẩn nặng / bệnh viện: 4.5g IV mỗi 6-8 giờ (truyền tĩnh mạch).",
+        renalAdjust: "CrCl 20-40 mL/phút: 2.25g IV mỗi 6h (hoặc 4.5g mỗi 8h tùy phác đồ). CrCl < 20 mL/phút: 2.25g IV mỗi 8h.",
+        bhytNotes: "Cân nhắc kháng sinh đồ, phân tầng nguy cơ vi khuẩn đa kháng và quy chế sử dụng kháng sinh."
+      }
+    ];
+
+    let drugs = loadLocal();
+    const $ = (id) => document.getElementById(id);
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      return [...DEFAULT_DRUGS];
+    }
+
+    function saveLocal(list) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function updateNetStatus() {
+      const online = navigator.onLine;
+      $("netDot").className = "dot " + (online ? "ok" : "err");
+      $("netText").textContent = online ? "Trực tuyến" : "Ngoại tuyến (Cache)";
+    }
+    window.addEventListener("online", updateNetStatus);
+    window.addEventListener("offline", updateNetStatus);
+    updateNetStatus();
+
+    onValue(drugsRef, (snap) => {
+      $("dbDot").className = "dot ok";
+      $("dbText").textContent = "Firebase: Đã đồng bộ";
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        const arr = Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key }));
+        drugs = arr;
+        saveLocal(drugs);
+        render();
+      } else if (snap.exists() === false && navigator.onLine) {
+        // Seed initial drugs if database path is empty
+        DEFAULT_DRUGS.forEach((d) => set(ref(db, "drugs/" + d.id), d).catch(() => {}));
+      }
+    }, (err) => {
+      $("dbDot").className = "dot err";
+      $("dbText").textContent = "Firebase: Lỗi / Quyền truy cập";
+      console.warn("Firebase read error:", err);
+      render();
+    });
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function slugify(str = "") {
+      return str
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || ("drug-" + Date.now());
+    }
+
+    function renderGroupOptions() {
+      const groups = [...new Set(drugs.map((d) => (d.drugGroup || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      const cur = $("groupFilter").value;
+      $("groupFilter").innerHTML = `<option value="">Tất cả nhóm thuốc</option>` +
+        groups.map((g) => `<option value="${escapeHtml(g)}" ${g === cur ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
+    }
+
+    function render() {
+      renderGroupOptions();
+      const q = $("searchInput").value.trim().toLowerCase();
+      const grp = $("groupFilter").value;
+      const gfrVal = parseFloat($("gfrInput").value);
+      const hasGfr = !Number.isNaN(gfrVal) && gfrVal >= 0;
+
+      const filtered = drugs.filter((d) => {
+        if (grp && (d.drugGroup || "").trim() !== grp) return false;
+        if (!q) return true;
+        const hay = [d.activeIngredient, d.brandNames, d.drugGroup, d.dosing, d.renalAdjust, d.bhytNotes]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+      $("countInfo").textContent = `Hiển thị ${filtered.length} / ${drugs.length} thuốc`;
+
+      if (!filtered.length) {
+        $("drugList").innerHTML = `<div class="empty">Không tìm thấy thuốc phù hợp. Bấm <strong>+ Thêm thuốc</strong> để bổ sung.</div>`;
+        return;
+      }
+
+      $("drugList").innerHTML = filtered.map((d) => {
+        const renalBlock = hasGfr && d.renalAdjust
+          ? `<div class="renal-alert"><strong>Chú ý suy thận (CrCl/eGFR ${gfrVal}):</strong> ${escapeHtml(d.renalAdjust)}</div>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
+                ${d.brandNames ? `<div class="drug-sub">${escapeHtml(d.brandNames)}</div>` : ""}
+              </div>
+              ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
+            </div>
+            <div class="kv">
+              <span class="kv-label">Liều dùng:</span>
+              <span>${escapeHtml(d.dosing || "—")}</span>
+              <span class="kv-label">Hiệu chỉnh thận:</span>
+              <span>${escapeHtml(d.renalAdjust || "—")}</span>
+              <span class="kv-label">BHYT / Lưu ý:</span>
+              <span>${escapeHtml(d.bhytNotes || "—")}</span>
+            </div>
+            ${renalBlock}
+            <div class="card-actions">
+              <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      $("drugList").querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => openEdit(btn.dataset.edit));
+      });
+      $("drugList").querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteDrug(btn.dataset.del));
+      });
+    }
+
+    function openAdd() {
+      $("dialogTitle").textContent = "Thêm thuốc mới";
+      $("drugId").value = "";
+      $("activeIngredient").value = "";
+      $("brandNames").value = "";
+      $("drugGroup").value = "";
+      $("dosing").value = "";
+      $("renalAdjust").value = "";
+      $("bhytNotes").value = "";
+      $("drugDialog").showModal();
+      $("activeIngredient").focus();
+    }
+
+    function openEdit(id) {
+      const item = drugs.find((d) => d.id === id);
+      if (!item) return;
+      $("dialogTitle").textContent = "Cập nhật thông tin thuốc";
+      $("drugId").value = item.id;
+      $("activeIngredient").value = item.activeIngredient || "";
+      $("brandNames").value = item.brandNames || "";
+      $("drugGroup").value = item.drugGroup || "";
+      $("dosing").value = item.dosing || "";
+      $("renalAdjust").value = item.renalAdjust || "";
+      $("bhytNotes").value = item.bhytNotes || "";
+      $("drugDialog").showModal();
+    }
+
+    function deleteDrug(id) {
+      const item = drugs.find((d) => d.id === id);
+      if (!item) return;
+      if (!confirm(`Xóa thuốc "${item.activeIngredient}"?`)) return;
+      drugs = drugs.filter((d) => d.id !== id);
+      saveLocal(drugs);
+      render();
+      remove(ref(db, "drugs/" + id)).catch((err) => console.warn("Firebase delete error:", err));
+    }
+
+    $("drugForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const activeIngredient = $("activeIngredient").value.trim();
+      if (!activeIngredient) return;
+      const existingId = $("drugId").value;
+      const id = existingId || (slugify(activeIngredient) + "-" + Math.random().toString(36).slice(2, 6));
+      const record = {
+        id,
+        activeIngredient,
+        brandNames: $("brandNames").value.trim(),
+        drugGroup: $("drugGroup").value.trim(),
+        dosing: $("dosing").value.trim(),
+        renalAdjust: $("renalAdjust").value.trim(),
+        bhytNotes: $("bhytNotes").value.trim(),
+        updatedAt: Date.now()
+      };
+
+      const idx = drugs.findIndex((d) => d.id === id);
+      if (idx >= 0) drugs[idx] = record;
+      else drugs.unshift(record);
+
+      saveLocal(drugs);
+      render();
+      $("drugDialog").close();
+      set(ref(db, "drugs/" + id), record).catch((err) => console.warn("Firebase save error:", err));
+    });
+
+    $("addBtn").addEventListener("click", openAdd);
+    $("closeDialogBtn").addEventListener("click", () => $("drugDialog").close());
+    $("cancelDialogBtn").addEventListener("click", () => $("drugDialog").close());
+    $("searchInput").addEventListener("input", render);
+    $("groupFilter").addEventListener("change", render);
+    $("gfrInput").addEventListener("input", render);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        $("searchInput").focus();
+      }
+    });
+
+    $("moreBtn").addEventListener("click", () => {
+      $("jsonArea").value = JSON.stringify(drugs, null, 2);
+      $("ioDialog").showModal();
+    });
+    $("closeIoBtn").addEventListener("click", () => $("ioDialog").close());
+    $("closeIoBtn2").addEventListener("click", () => $("ioDialog").close());
+
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(drugs, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tra-cuu-thuoc-backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("restoreDefaultBtn").addEventListener("click", () => {
+      if (!confirm("Khôi phục danh sách thuốc mẫu mặc định?")) return;
+      drugs = [...DEFAULT_DRUGS];
+      $("jsonArea").value = JSON.stringify(drugs, null, 2);
+      saveLocal(drugs);
+      render();
+      const obj = Object.fromEntries(drugs.map((d) => [d.id, d]));
+      set(ref(db, "drugs"), obj).catch((err) => console.warn("Firebase restore error:", err));
+    });
+
+    $("importJsonBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse($("jsonArea").value);
+        if (!Array.isArray(parsed)) throw new Error("JSON phải là một mảng (Array) các thuốc.");
+        const normalized = parsed.map((item, i) => ({
+          id: item.id || (slugify(item.activeIngredient || "thuoc") + "-" + i),
+          activeIngredient: String(item.activeIngredient || "").trim(),
+          brandNames: String(item.brandNames || "").trim(),
+          drugGroup: String(item.drugGroup || "").trim(),
+          dosing: String(item.dosing || "").trim(),
+          renalAdjust: String(item.renalAdjust || "").trim(),
+          bhytNotes: String(item.bhytNotes || "").trim(),
+          updatedAt: Date.now()
+        })).filter((d) => d.activeIngredient);
+
+        drugs = normalized;
+        saveLocal(drugs);
+        render();
+        const obj = Object.fromEntries(drugs.map((d) => [d.id, d]));
+        set(ref(db, "drugs"), obj).catch((err) => console.warn("Firebase import error:", err));
+        $("ioDialog").close();
+      } catch (err) {
+        alert("Lỗi JSON: " + err.message);
+      }
+    });
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
