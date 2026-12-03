@@ -91,6 +91,22 @@
     }
     .dot.ok { background: #4ade80; }
     .dot.err { background: #f87171; }
+    .auth-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: #ffffff;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .auth-btn:hover { background: #f0fdfa; }
+    .auth-btn.logout {
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+    }
+    .auth-btn.logout:hover { background: rgba(255,255,255,0.28); }
 
     .container {
       max-width: 1180px;
@@ -103,15 +119,14 @@
       border-radius: var(--radius);
       padding: 12px;
       box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       margin-bottom: 14px;
     }
-    @media (max-width: 780px) {
-      .toolbar { grid-template-columns: 1fr 1fr; }
-      .search-wrap { grid-column: 1 / -1; }
+    .search-wrap {
+      flex: 1 1 280px;
     }
     input, select, textarea, button {
       font-family: inherit;
@@ -157,6 +172,7 @@
       background: #fef2f2;
     }
     .btn-sm { padding: 5px 9px; font-size: 12.5px; }
+    .hidden { display: none !important; }
 
     .renal-box {
       background: var(--surface);
@@ -184,6 +200,20 @@
     .meta-info {
       font-size: 13px;
       color: var(--muted);
+    }
+    .mode-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      margin-left: 6px;
+    }
+    .mode-badge.edit {
+      background: #dcfce7;
+      color: #166534;
     }
 
     .grid {
@@ -301,12 +331,15 @@
         <div class="brand-badge">RX</div>
         <div>
           <h1>Tra Cứu Thuốc Lâm Sàng</h1>
-          <small>Offline-first PWA • Đồng bộ Firebase Realtime Database (tra-thuoc)</small>
+          <small>Offline-first PWA • Firebase Realtime Database (tra-thuoc)</small>
         </div>
       </div>
       <div class="status-bar">
         <span class="pill"><span id="netDot" class="dot"></span><span id="netText">Đang kiểm tra</span></span>
         <span class="pill"><span id="dbDot" class="dot"></span><span id="dbText">Firebase: Đang kết nối</span></span>
+        <span id="userPill" class="pill hidden"><span id="userEmail"></span></span>
+        <button id="loginBtn" class="auth-btn" type="button">Đăng nhập Google</button>
+        <button id="logoutBtn" class="auth-btn logout hidden" type="button">Đăng xuất</button>
       </div>
     </div>
   </header>
@@ -316,10 +349,10 @@
       <div class="search-wrap">
         <input id="searchInput" class="input" type="search" placeholder="Tìm theo hoạt chất, biệt dược, ICD-10, chỉ định... (Phím / để tìm)" autocomplete="off" />
       </div>
-      <select id="groupFilter" class="input" style="min-width: 170px;">
+      <select id="groupFilter" class="input" style="width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
       </select>
-      <button id="addBtn" class="btn btn-primary" type="button">+ Thêm thuốc</button>
+      <button id="addBtn" class="btn btn-primary hidden" type="button">+ Thêm thuốc</button>
       <button id="moreBtn" class="btn" type="button">JSON / Sao lưu</button>
     </div>
 
@@ -329,7 +362,10 @@
         <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 45" />
         <span class="meta-info">mL/phút (để nổi bật cảnh báo chỉnh liều thận)</span>
       </div>
-      <div id="countInfo" class="meta-info">0 thuốc</div>
+      <div class="meta-info">
+        <span id="countInfo">0 thuốc</span>
+        <span id="modeBadge" class="mode-badge">Chế độ: Chỉ xem</span>
+      </div>
     </div>
 
     <div id="drugList" class="grid"></div>
@@ -383,22 +419,27 @@
     <div class="modal-body">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Tải xuống JSON</button>
-        <button type="button" class="btn btn-sm" id="restoreDefaultBtn">Khôi phục mẫu mặc định</button>
+        <button type="button" class="btn btn-sm hidden" id="restoreDefaultBtn">Khôi phục mẫu mặc định</button>
       </div>
       <div class="form-row">
-        <label for="jsonArea">Dữ liệu JSON (dán để nhập & đồng bộ lên Firebase)</label>
-        <textarea id="jsonArea" class="input" rows="10"></textarea>
+        <label for="jsonArea" id="jsonAreaLabel">Dữ liệu JSON (chế độ chỉ xem — đăng nhập Google để nhập/ghi đè)</label>
+        <textarea id="jsonArea" class="input" rows="10" readonly></textarea>
       </div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" id="closeIoBtn2">Đóng</button>
-      <button type="button" class="btn btn-primary" id="importJsonBtn">Nhập JSON</button>
+      <button type="button" class="btn btn-primary hidden" id="importJsonBtn">Nhập JSON & Đồng bộ</button>
     </div>
   </dialog>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    // Tùy chọn: điền email Google của riêng bạn vào đây để khóa quyền sửa chỉ cho 1 tài khoản duy nhất
+    // Ví dụ: const ALLOWED_EMAIL = "bacsi.phuoc@gmail.com"; (để "" nếu cho phép mọi tài khoản Google đã đăng nhập)
+    const ALLOWED_EMAIL = "";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBVOV3unOBad1b7WygXS8-D319R9zxkMps",
@@ -412,6 +453,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
     const drugsRef = ref(db, "drugs");
     const LOCAL_KEY = "tra_cuu_thuoc_cache_v1";
 
@@ -455,6 +498,9 @@
     ];
 
     let drugs = loadLocal();
+    let currentUser = null;
+    let canEdit = false;
+
     const $ = (id) => document.getElementById(id);
 
     function loadLocal() {
@@ -483,6 +529,70 @@
     window.addEventListener("offline", updateNetStatus);
     updateNetStatus();
 
+    function applyAuthUI() {
+      if (currentUser) {
+        $("loginBtn").classList.add("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("userPill").classList.remove("hidden");
+        $("userEmail").textContent = currentUser.email || currentUser.displayName || "Đã đăng nhập";
+      } else {
+        $("loginBtn").classList.remove("hidden");
+        $("logoutBtn").classList.add("hidden");
+        $("userPill").classList.add("hidden");
+        $("userEmail").textContent = "";
+      }
+
+      $("addBtn").classList.toggle("hidden", !canEdit);
+      $("restoreDefaultBtn").classList.toggle("hidden", !canEdit);
+      $("importJsonBtn").classList.toggle("hidden", !canEdit);
+      $("jsonArea").readOnly = !canEdit;
+      $("jsonAreaLabel").textContent = canEdit
+        ? "Dữ liệu JSON (có thể chỉnh sửa hoặc dán JSON mới để đồng bộ lên Firebase)"
+        : "Dữ liệu JSON (chế độ chỉ xem — đăng nhập Google để chỉnh sửa)";
+
+      const badge = $("modeBadge");
+      if (canEdit) {
+        badge.textContent = "Chế độ: Quản trị (Thêm/Sửa/Xóa)";
+        badge.classList.add("edit");
+      } else if (currentUser) {
+        badge.textContent = "Chế độ: Chỉ xem (Tài khoản không có quyền ghi)";
+        badge.classList.remove("edit");
+      } else {
+        badge.textContent = "Chế độ: Chỉ xem";
+        badge.classList.remove("edit");
+      }
+
+      render();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (!user) {
+        canEdit = false;
+      } else if (ALLOWED_EMAIL) {
+        canEdit = (user.email || "").toLowerCase() === ALLOWED_EMAIL.trim().toLowerCase();
+      } else {
+        canEdit = true;
+      }
+      applyAuthUI();
+    });
+
+    $("loginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Không thể đăng nhập Google: " + (err.message || err.code));
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        alert("Lỗi đăng xuất: " + (err.message || err.code));
+      }
+    });
+
     onValue(drugsRef, (snap) => {
       $("dbDot").className = "dot ok";
       $("dbText").textContent = "Firebase: Đã đồng bộ";
@@ -492,13 +602,12 @@
         drugs = arr;
         saveLocal(drugs);
         render();
-      } else if (snap.exists() === false && navigator.onLine) {
-        // Seed initial drugs if database path is empty
+      } else if (snap.exists() === false && navigator.onLine && canEdit) {
         DEFAULT_DRUGS.forEach((d) => set(ref(db, "drugs/" + d.id), d).catch(() => {}));
       }
     }, (err) => {
       $("dbDot").className = "dot err";
-      $("dbText").textContent = "Firebase: Lỗi / Quyền truy cập";
+      $("dbText").textContent = "Firebase: Lỗi / Quyền đọc";
       console.warn("Firebase read error:", err);
       render();
     });
@@ -546,13 +655,20 @@
       $("countInfo").textContent = `Hiển thị ${filtered.length} / ${drugs.length} thuốc`;
 
       if (!filtered.length) {
-        $("drugList").innerHTML = `<div class="empty">Không tìm thấy thuốc phù hợp. Bấm <strong>+ Thêm thuốc</strong> để bổ sung.</div>`;
+        $("drugList").innerHTML = `<div class="empty">Không tìm thấy thuốc phù hợp.${canEdit ? " Bấm <strong>+ Thêm thuốc</strong> để bổ sung." : ""}</div>`;
         return;
       }
 
       $("drugList").innerHTML = filtered.map((d) => {
         const renalBlock = hasGfr && d.renalAdjust
           ? `<div class="renal-alert"><strong>Chú ý suy thận (CrCl/eGFR ${gfrVal}):</strong> ${escapeHtml(d.renalAdjust)}</div>`
+          : "";
+
+        const actionsBlock = canEdit
+          ? `<div class="card-actions">
+              <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
+            </div>`
           : "";
 
         return `
@@ -573,23 +689,23 @@
               <span>${escapeHtml(d.bhytNotes || "—")}</span>
             </div>
             ${renalBlock}
-            <div class="card-actions">
-              <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
-              <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
-            </div>
+            ${actionsBlock}
           </article>
         `;
       }).join("");
 
-      $("drugList").querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => openEdit(btn.dataset.edit));
-      });
-      $("drugList").querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => deleteDrug(btn.dataset.del));
-      });
+      if (canEdit) {
+        $("drugList").querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => openEdit(btn.dataset.edit));
+        });
+        $("drugList").querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => deleteDrug(btn.dataset.del));
+        });
+      }
     }
 
     function openAdd() {
+      if (!canEdit) return;
       $("dialogTitle").textContent = "Thêm thuốc mới";
       $("drugId").value = "";
       $("activeIngredient").value = "";
@@ -603,6 +719,7 @@
     }
 
     function openEdit(id) {
+      if (!canEdit) return;
       const item = drugs.find((d) => d.id === id);
       if (!item) return;
       $("dialogTitle").textContent = "Cập nhật thông tin thuốc";
@@ -617,17 +734,22 @@
     }
 
     function deleteDrug(id) {
+      if (!canEdit) return;
       const item = drugs.find((d) => d.id === id);
       if (!item) return;
       if (!confirm(`Xóa thuốc "${item.activeIngredient}"?`)) return;
-      drugs = drugs.filter((d) => d.id !== id);
-      saveLocal(drugs);
-      render();
-      remove(ref(db, "drugs/" + id)).catch((err) => console.warn("Firebase delete error:", err));
+      remove(ref(db, "drugs/" + id))
+        .then(() => {
+          drugs = drugs.filter((d) => d.id !== id);
+          saveLocal(drugs);
+          render();
+        })
+        .catch((err) => alert("Không có quyền xóa trên Firebase: " + (err.message || err.code)));
     }
 
     $("drugForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!canEdit) return;
       const activeIngredient = $("activeIngredient").value.trim();
       if (!activeIngredient) return;
       const existingId = $("drugId").value;
@@ -640,17 +762,20 @@
         dosing: $("dosing").value.trim(),
         renalAdjust: $("renalAdjust").value.trim(),
         bhytNotes: $("bhytNotes").value.trim(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        updatedBy: currentUser?.email || ""
       };
 
-      const idx = drugs.findIndex((d) => d.id === id);
-      if (idx >= 0) drugs[idx] = record;
-      else drugs.unshift(record);
-
-      saveLocal(drugs);
-      render();
-      $("drugDialog").close();
-      set(ref(db, "drugs/" + id), record).catch((err) => console.warn("Firebase save error:", err));
+      set(ref(db, "drugs/" + id), record)
+        .then(() => {
+          const idx = drugs.findIndex((d) => d.id === id);
+          if (idx >= 0) drugs[idx] = record;
+          else drugs.unshift(record);
+          saveLocal(drugs);
+          render();
+          $("drugDialog").close();
+        })
+        .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
     });
 
     $("addBtn").addEventListener("click", openAdd);
@@ -684,16 +809,21 @@
     });
 
     $("restoreDefaultBtn").addEventListener("click", () => {
+      if (!canEdit) return;
       if (!confirm("Khôi phục danh sách thuốc mẫu mặc định?")) return;
-      drugs = [...DEFAULT_DRUGS];
-      $("jsonArea").value = JSON.stringify(drugs, null, 2);
-      saveLocal(drugs);
-      render();
-      const obj = Object.fromEntries(drugs.map((d) => [d.id, d]));
-      set(ref(db, "drugs"), obj).catch((err) => console.warn("Firebase restore error:", err));
+      const obj = Object.fromEntries(DEFAULT_DRUGS.map((d) => [d.id, d]));
+      set(ref(db, "drugs"), obj)
+        .then(() => {
+          drugs = [...DEFAULT_DRUGS];
+          $("jsonArea").value = JSON.stringify(drugs, null, 2);
+          saveLocal(drugs);
+          render();
+        })
+        .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
     });
 
     $("importJsonBtn").addEventListener("click", () => {
+      if (!canEdit) return;
       try {
         const parsed = JSON.parse($("jsonArea").value);
         if (!Array.isArray(parsed)) throw new Error("JSON phải là một mảng (Array) các thuốc.");
@@ -705,21 +835,25 @@
           dosing: String(item.dosing || "").trim(),
           renalAdjust: String(item.renalAdjust || "").trim(),
           bhytNotes: String(item.bhytNotes || "").trim(),
-          updatedAt: Date.now()
+          updatedAt: Date.now(),
+          updatedBy: currentUser?.email || ""
         })).filter((d) => d.activeIngredient);
 
-        drugs = normalized;
-        saveLocal(drugs);
-        render();
-        const obj = Object.fromEntries(drugs.map((d) => [d.id, d]));
-        set(ref(db, "drugs"), obj).catch((err) => console.warn("Firebase import error:", err));
-        $("ioDialog").close();
+        const obj = Object.fromEntries(normalized.map((d) => [d.id, d]));
+        set(ref(db, "drugs"), obj)
+          .then(() => {
+            drugs = normalized;
+            saveLocal(drugs);
+            render();
+            $("ioDialog").close();
+          })
+          .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
       } catch (err) {
         alert("Lỗi JSON: " + err.message);
       }
     });
 
-    render();
+    applyAuthUI();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
