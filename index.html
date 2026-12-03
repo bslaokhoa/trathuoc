@@ -36,9 +36,6 @@
       background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
       color: #fff;
       padding: 14px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
     .header-inner {
@@ -197,6 +194,114 @@
       width: 96px;
       padding: 6px 9px;
     }
+    .renal-top {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .calc-panel {
+      width: 100%;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      margin-top: 2px;
+      display: grid;
+      gap: 10px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .calc-field {
+      display: grid;
+      gap: 4px;
+    }
+    .calc-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .calc-field .input,
+    .calc-field select {
+      padding: 7px 10px;
+      font-size: 13.5px;
+    }
+    .calc-scr-wrap {
+      display: flex;
+      gap: 4px;
+    }
+    .calc-scr-wrap input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .calc-scr-wrap select {
+      width: 84px;
+      flex: 0 0 auto;
+      padding: 7px 6px;
+    }
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .calc-res-card {
+      background: var(--surface-2);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .calc-res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f766e;
+    }
+    .calc-res-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .calc-res-val small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .calc-res-sub {
+      font-size: 12px;
+      color: #475569;
+    }
+    .stage-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .stage-pill.g1, .stage-pill.g2 { background: #dcfce7; color: #166534; }
+    .stage-pill.g3a, .stage-pill.g3b { background: #fef3c7; color: #92400e; }
+    .stage-pill.g4, .stage-pill.g5 { background: #fee2e2; color: #991b1b; }
+    .calc-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .meta-info {
       font-size: 13px;
       color: var(--muted);
@@ -322,6 +427,20 @@
       text-align: center;
       color: var(--muted);
     }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      max-width: 360px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .toast.err { background: #b91c1c; }
   </style>
 </head>
 <body>
@@ -357,14 +476,97 @@
     </div>
 
     <div class="renal-box">
-      <div class="renal-controls">
-        <strong>Mức lọc cầu thận (CrCl / eGFR):</strong>
-        <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 45" />
-        <span class="meta-info">mL/phút (để nổi bật cảnh báo chỉnh liều thận)</span>
+      <div class="renal-top">
+        <div class="renal-controls">
+          <strong>Mức lọc cầu thận (CrCl / eGFR):</strong>
+          <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 45" />
+          <span class="meta-info">mL/phút (nổi bật cảnh báo chỉnh liều)</span>
+          <button id="toggleCalcBtn" class="btn btn-sm" type="button">Ẩn máy tính</button>
+        </div>
+        <div class="meta-info">
+          <span id="countInfo">0 thuốc</span>
+          <span id="modeBadge" class="mode-badge">Chế độ: Chỉ xem</span>
+        </div>
       </div>
-      <div class="meta-info">
-        <span id="countInfo">0 thuốc</span>
-        <span id="modeBadge" class="mode-badge">Chế độ: Chỉ xem</span>
+
+      <div id="renalCalcPanel" class="calc-panel">
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="calcAge">Tuổi (≥ 18)</label>
+            <input id="calcAge" class="input" type="number" min="18" max="120" step="1" placeholder="VD: 65" />
+          </div>
+          <div class="calc-field">
+            <label for="calcSex">Giới tính</label>
+            <select id="calcSex" class="input">
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="calcScr">Creatinine máu</label>
+            <div class="calc-scr-wrap">
+              <input id="calcScr" class="input" type="number" min="0.1" step="any" placeholder="VD: 110" />
+              <select id="calcScrUnit" class="input" aria-label="Đơn vị Creatinine">
+                <option value="umol">µmol/L</option>
+                <option value="mg">mg/dL</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="calcWeight">Cân nặng (kg — tính CrCl)</label>
+            <input id="calcWeight" class="input" type="number" min="1" max="300" step="0.1" placeholder="VD: 60" />
+          </div>
+          <div class="calc-field">
+            <label for="calcHeight">Chiều cao (cm — tùy chọn)</label>
+            <input id="calcHeight" class="input" type="number" min="50" max="250" step="0.5" placeholder="Tùy chọn" />
+          </div>
+          <div class="calc-field">
+            <label for="calcCys">Cystatin C (mg/L — tùy chọn)</label>
+            <input id="calcCys" class="input" type="number" min="0.1" max="15" step="0.01" placeholder="Tùy chọn" />
+          </div>
+        </div>
+
+        <div id="calcResults" class="calc-results">
+          <div class="calc-res-card">
+            <div class="calc-res-head">
+              <span>eGFR (CKD-EPI 2021)</span>
+              <span id="egfrStageBadge" class="stage-pill hidden"></span>
+            </div>
+            <div class="calc-res-val" id="egfrVal">— <small>mL/phút/1.73m²</small></div>
+            <div class="calc-res-sub" id="egfrSub">Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024 (không phân biệt chủng tộc).</div>
+            <div>
+              <button id="applyEgfrBtn" type="button" class="btn btn-sm hidden">Dùng eGFR lọc thuốc</button>
+            </div>
+          </div>
+
+          <div id="egfrCysCard" class="calc-res-card hidden">
+            <div class="calc-res-head">
+              <span>eGFRcr-cys (CKD-EPI 2021)</span>
+              <span id="egfrCysStageBadge" class="stage-pill hidden"></span>
+            </div>
+            <div class="calc-res-val" id="egfrCysVal">— <small>mL/phút/1.73m²</small></div>
+            <div class="calc-res-sub" id="egfrCysSub">Công thức kết hợp Creatinine + Cystatin C (KDIGO 2024).</div>
+            <div>
+              <button id="applyEgfrCysBtn" type="button" class="btn btn-sm hidden">Dùng eGFRcr-cys lọc thuốc</button>
+            </div>
+          </div>
+
+          <div class="calc-res-card">
+            <div class="calc-res-head">
+              <span>CrCl (Cockcroft-Gault)</span>
+            </div>
+            <div class="calc-res-val" id="crclVal">— <small>mL/phút</small></div>
+            <div class="calc-res-sub" id="crclSub">Nhập thêm cân nặng để tính CrCl hiệu chỉnh liều thuốc.</div>
+            <div>
+              <button id="applyCrclBtn" type="button" class="btn btn-sm hidden">Dùng CrCl lọc thuốc</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-note">
+          <span><strong>KDIGO 2024:</strong> eGFR dùng CKD-EPI 2021 (race-free); chỉnh liều thuốc ưu tiên CrCl (Cockcroft-Gault) theo tờ HDSD thuốc. Không áp dụng cho tổn thương thận cấp (AKI) hoặc phụ nữ mang thai.</span>
+          <button id="resetCalcBtn" type="button" class="btn btn-sm">Xóa thông số</button>
+        </div>
       </div>
     </div>
 
@@ -431,6 +633,21 @@
       <button type="button" class="btn btn-primary hidden" id="importJsonBtn">Nhập JSON & Đồng bộ</button>
     </div>
   </dialog>
+
+  <dialog id="confirmDialog">
+    <div class="modal-head">
+      <h2>Xác nhận</h2>
+      <button type="button" class="btn btn-sm" id="confirmCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="margin:0; font-size:14px;"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="confirmCancelBtn">Hủy</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">Đồng ý</button>
+    </div>
+  </dialog>
+  <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -502,6 +719,31 @@
     let canEdit = false;
 
     const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+    function showToast(msg, isErr = false) {
+      const el = $("toastBox");
+      el.textContent = msg;
+      el.className = "toast" + (isErr ? " err" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+    }
+    function askConfirm(msg) {
+      return new Promise((resolve) => {
+        $("confirmMessage").textContent = msg;
+        const dlg = $("confirmDialog");
+        const cleanup = (val) => {
+          $("confirmOkBtn").onclick = null;
+          $("confirmCancelBtn").onclick = null;
+          $("confirmCloseBtn").onclick = null;
+          if (dlg.open) dlg.close();
+          resolve(val);
+        };
+        $("confirmOkBtn").onclick = () => cleanup(true);
+        $("confirmCancelBtn").onclick = () => cleanup(false);
+        $("confirmCloseBtn").onclick = () => cleanup(false);
+        dlg.showModal();
+      });
+    }
 
     function loadLocal() {
       try {
@@ -581,7 +823,7 @@
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
-        alert("Không thể đăng nhập Google: " + (err.message || err.code));
+        showToast("Không thể đăng nhập Google: " + (err.message || err.code), true);
       }
     });
 
@@ -589,7 +831,7 @@
       try {
         await signOut(auth);
       } catch (err) {
-        alert("Lỗi đăng xuất: " + (err.message || err.code));
+        showToast("Lỗi đăng xuất: " + (err.message || err.code), true);
       }
     });
 
@@ -733,18 +975,18 @@
       $("drugDialog").showModal();
     }
 
-    function deleteDrug(id) {
+    async function deleteDrug(id) {
       if (!canEdit) return;
       const item = drugs.find((d) => d.id === id);
       if (!item) return;
-      if (!confirm(`Xóa thuốc "${item.activeIngredient}"?`)) return;
+      if (!(await askConfirm(`Xóa thuốc "${item.activeIngredient}"?`))) return;
       remove(ref(db, "drugs/" + id))
         .then(() => {
           drugs = drugs.filter((d) => d.id !== id);
           saveLocal(drugs);
           render();
         })
-        .catch((err) => alert("Không có quyền xóa trên Firebase: " + (err.message || err.code)));
+        .catch((err) => showToast("Không có quyền xóa trên Firebase: " + (err.message || err.code), true));
     }
 
     $("drugForm").addEventListener("submit", (e) => {
@@ -775,7 +1017,7 @@
           render();
           $("drugDialog").close();
         })
-        .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
+        .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
     });
 
     $("addBtn").addEventListener("click", openAdd);
@@ -784,6 +1026,160 @@
     $("searchInput").addEventListener("input", render);
     $("groupFilter").addEventListener("change", render);
     $("gfrInput").addEventListener("input", render);
+
+    let lastCalcEgfr = null;
+    let lastCalcEgfrCys = null;
+    let lastCalcCrcl = null;
+
+    function getKdigoStage(val) {
+      if (val >= 90) return { code: "G1", label: "G1: Bình thường/cao", cls: "g1" };
+      if (val >= 60) return { code: "G2", label: "G2: Giảm nhẹ", cls: "g2" };
+      if (val >= 45) return { code: "G3a", label: "G3a: Giảm nhẹ-TB", cls: "g3a" };
+      if (val >= 30) return { code: "G3b", label: "G3b: Giảm TB-nặng", cls: "g3b" };
+      if (val >= 15) return { code: "G4", label: "G4: Giảm nặng", cls: "g4" };
+      return { code: "G5", label: "G5: Suy thận", cls: "g5" };
+    }
+
+    function updateRenalCalculator() {
+      const age = parseFloat($("calcAge").value);
+      const sex = $("calcSex").value;
+      const scrRaw = parseFloat($("calcScr").value);
+      const scrUnit = $("calcScrUnit").value;
+      const weight = parseFloat($("calcWeight").value);
+      const heightCm = parseFloat($("calcHeight").value);
+      const scys = parseFloat($("calcCys").value);
+
+      const validAge = !Number.isNaN(age) && age >= 18 && age <= 120;
+      const validScr = !Number.isNaN(scrRaw) && scrRaw > 0;
+      const scrMg = validScr ? (scrUnit === "umol" ? scrRaw / 88.4 : scrRaw) : NaN;
+
+      lastCalcEgfr = null;
+      lastCalcEgfrCys = null;
+      lastCalcCrcl = null;
+
+      // 1. eGFR CKD-EPI 2021 (Creatinine, race-free)
+      if (validAge && validScr) {
+        const kappa = sex === "female" ? 0.7 : 0.9;
+        const alpha = sex === "female" ? -0.241 : -0.302;
+        const sexMul = sex === "female" ? 1.012 : 1.0;
+        const ratio = scrMg / kappa;
+        const egfr = 142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.200) * Math.pow(0.9938, age) * sexMul;
+        lastCalcEgfr = Math.round(egfr);
+        const st = getKdigoStage(egfr);
+
+        $("egfrVal").innerHTML = `${egfr.toFixed(1)} <small>mL/phút/1.73m²</small>`;
+        $("egfrStageBadge").textContent = st.label;
+        $("egfrStageBadge").className = `stage-pill ${st.cls}`;
+        $("egfrSub").textContent = `SCr = ${scrMg.toFixed(2)} mg/dL (${(scrMg * 88.4).toFixed(0)} µmol/L) • CKD-EPI 2021.`;
+        $("applyEgfrBtn").classList.remove("hidden");
+      } else {
+        $("egfrVal").innerHTML = `— <small>mL/phút/1.73m²</small>`;
+        $("egfrStageBadge").className = "stage-pill hidden";
+        $("egfrSub").textContent = (!Number.isNaN(age) && age < 18)
+          ? "CKD-EPI 2021 chỉ áp dụng cho người ≥ 18 tuổi."
+          : "Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024 (không phân biệt chủng tộc).";
+        $("applyEgfrBtn").classList.add("hidden");
+      }
+
+      // 2. eGFRcr-cys CKD-EPI 2021 (optional Cystatin C)
+      const validCys = !Number.isNaN(scys) && scys > 0;
+      if (validAge && validScr && validCys) {
+        const kappa = sex === "female" ? 0.7 : 0.9;
+        const alpha = sex === "female" ? -0.219 : -0.144;
+        const sexMul = sex === "female" ? 0.963 : 1.0;
+        const ratioCr = scrMg / kappa;
+        const ratioCys = scys / 0.8;
+        const egfrCys = 135 * Math.pow(Math.min(ratioCr, 1), alpha) * Math.pow(Math.max(ratioCr, 1), -0.544)
+          * Math.pow(Math.min(ratioCys, 1), -0.323) * Math.pow(Math.max(ratioCys, 1), -0.778)
+          * Math.pow(0.9961, age) * sexMul;
+        lastCalcEgfrCys = Math.round(egfrCys);
+        const stCys = getKdigoStage(egfrCys);
+
+        $("egfrCysCard").classList.remove("hidden");
+        $("egfrCysVal").innerHTML = `${egfrCys.toFixed(1)} <small>mL/phút/1.73m²</small>`;
+        $("egfrCysStageBadge").textContent = stCys.label;
+        $("egfrCysStageBadge").className = `stage-pill ${stCys.cls}`;
+        $("egfrCysSub").textContent = `Kết hợp SCr ${scrMg.toFixed(2)} mg/dL + Cystatin C ${scys.toFixed(2)} mg/L.`;
+        $("applyEgfrCysBtn").classList.remove("hidden");
+      } else {
+        $("egfrCysCard").classList.add("hidden");
+        $("applyEgfrCysBtn").classList.add("hidden");
+      }
+
+      // 3. CrCl Cockcroft-Gault
+      const validWeight = !Number.isNaN(weight) && weight > 0;
+      if (validAge && validScr && validWeight) {
+        const sexMul = sex === "female" ? 0.85 : 1.0;
+        const crclActual = ((140 - age) * weight) / (72 * scrMg) * sexMul;
+        let displayCrcl = crclActual;
+        let note = `Theo cân nặng thực (${weight} kg).`;
+
+        if (!Number.isNaN(heightCm) && heightCm >= 50) {
+          const hM = heightCm / 100;
+          const bmi = weight / (hM * hM);
+          const heightIn = heightCm / 2.54;
+          const ibw = (sex === "female" ? 45.5 : 50) + 2.3 * (heightIn - 60);
+          if (ibw > 0 && bmi >= 30 && weight > ibw) {
+            const adjBw = ibw + 0.4 * (weight - ibw);
+            const crclAdj = ((140 - age) * adjBw) / (72 * scrMg) * sexMul;
+            displayCrcl = crclAdj;
+            note = `BMI ${bmi.toFixed(1)} (≥30): ưu tiên CrCl theo AdjBW (${adjBw.toFixed(1)} kg). Thực tế: ${crclActual.toFixed(1)} mL/phút.`;
+          } else if (ibw > 0) {
+            note = `BMI ${bmi.toFixed(1)} • IBW ${ibw.toFixed(1)} kg • Theo cân nặng thực (${weight} kg).`;
+          }
+        }
+
+        lastCalcCrcl = Math.round(displayCrcl);
+        $("crclVal").innerHTML = `${displayCrcl.toFixed(1)} <small>mL/phút</small>`;
+        $("crclSub").textContent = note;
+        $("applyCrclBtn").classList.remove("hidden");
+      } else {
+        $("crclVal").innerHTML = `— <small>mL/phút</small>`;
+        $("crclSub").textContent = "Nhập thêm cân nặng để tính CrCl hiệu chỉnh liều thuốc.";
+        $("applyCrclBtn").classList.add("hidden");
+      }
+    }
+
+    ["calcAge", "calcSex", "calcScr", "calcScrUnit", "calcWeight", "calcHeight", "calcCys"].forEach((id) => {
+      $(id).addEventListener("input", updateRenalCalculator);
+      $(id).addEventListener("change", updateRenalCalculator);
+    });
+
+    $("applyEgfrBtn").addEventListener("click", () => {
+      if (lastCalcEgfr !== null) {
+        $("gfrInput").value = lastCalcEgfr;
+        render();
+      }
+    });
+
+    $("applyEgfrCysBtn").addEventListener("click", () => {
+      if (lastCalcEgfrCys !== null) {
+        $("gfrInput").value = lastCalcEgfrCys;
+        render();
+      }
+    });
+
+    $("applyCrclBtn").addEventListener("click", () => {
+      if (lastCalcCrcl !== null) {
+        $("gfrInput").value = lastCalcCrcl;
+        render();
+      }
+    });
+
+    $("toggleCalcBtn").addEventListener("click", () => {
+      const panel = $("renalCalcPanel");
+      const hidden = panel.classList.toggle("hidden");
+      $("toggleCalcBtn").textContent = hidden ? "Tính eGFR / CrCl" : "Ẩn máy tính";
+    });
+
+    $("resetCalcBtn").addEventListener("click", () => {
+      $("calcAge").value = "";
+      $("calcScr").value = "";
+      $("calcWeight").value = "";
+      $("calcHeight").value = "";
+      $("calcCys").value = "";
+      updateRenalCalculator();
+    });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
@@ -808,9 +1204,9 @@
       URL.revokeObjectURL(a.href);
     });
 
-    $("restoreDefaultBtn").addEventListener("click", () => {
+    $("restoreDefaultBtn").addEventListener("click", async () => {
       if (!canEdit) return;
-      if (!confirm("Khôi phục danh sách thuốc mẫu mặc định?")) return;
+      if (!(await askConfirm("Khôi phục danh sách thuốc mẫu mặc định?"))) return;
       const obj = Object.fromEntries(DEFAULT_DRUGS.map((d) => [d.id, d]));
       set(ref(db, "drugs"), obj)
         .then(() => {
@@ -819,7 +1215,7 @@
           saveLocal(drugs);
           render();
         })
-        .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
+        .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
     });
 
     $("importJsonBtn").addEventListener("click", () => {
@@ -847,9 +1243,9 @@
             render();
             $("ioDialog").close();
           })
-          .catch((err) => alert("Không có quyền ghi lên Firebase: " + (err.message || err.code)));
+          .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
       } catch (err) {
-        alert("Lỗi JSON: " + err.message);
+        showToast("Lỗi JSON: " + err.message, true);
       }
     });
 
