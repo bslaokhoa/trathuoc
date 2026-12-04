@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tra Cứu Thuốc Lâm Sàng — Firebase PWA</title>
+  <title>Tra Cứu Thuốc Lâm Sàng — BS Phước</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -33,10 +33,13 @@
       line-height: 1.45;
     }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
       color: #fff;
-      padding: 14px 18px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
     }
     .header-inner {
       max-width: 1220px;
@@ -45,32 +48,72 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 12px;
+      min-width: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
     .brand-badge {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
       border-radius: 9px;
       background: rgba(255,255,255,0.18);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       border: 1px solid rgba(255,255,255,0.35);
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
-    .brand small { display: block; font-size: 12px; color: #ccfbf1; }
+    .brand-text { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #ccfbf1;
+    }
     .status-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       font-size: 12px;
+      max-width: 100%;
+    }
+    .status-bar > * { flex-shrink: 0; white-space: nowrap; }
+    .header-action-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .header-action-btn:hover { background: rgba(255,255,255,0.28); }
+    .header-action-btn.primary {
+      background: #ffffff;
+      color: var(--primary-hover);
+      border-color: #ffffff;
+    }
+    .header-action-btn.primary:hover { background: #f0fdfa; }
+    @media (max-width: 720px) {
+      header { padding: 8px 10px; }
+      .brand small { display: none; }
+      .brand h1 { font-size: 14px; }
+      .brand-badge { width: 28px; height: 28px; font-size: 12px; }
     }
     .pill {
       padding: 4px 10px;
@@ -614,8 +657,8 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-badge">RX</div>
-        <div>
-          <h1>Tra Cứu Thuốc Lâm Sàng</h1>
+        <div class="brand-text">
+          <h1>Tra Cứu Thuốc Lâm Sàng — BS Phước</h1>
           <small>Offline-first PWA • Chuẩn Guideline Quốc tế &amp; Bộ Y tế VN</small>
         </div>
       </div>
@@ -623,6 +666,8 @@
         <span class="pill"><span id="netDot" class="dot"></span><span id="netText">Đang kiểm tra</span></span>
         <span class="pill"><span id="dbDot" class="dot"></span><span id="dbText">Firebase: Đang kết nối</span></span>
         <span id="userPill" class="pill hidden"><span id="userEmail"></span></span>
+        <button id="addBtn" class="header-action-btn primary hidden" type="button">+ Thêm thuốc</button>
+        <button id="moreBtn" class="header-action-btn" type="button">Nạp / Xuất JSON</button>
         <button id="loginBtn" class="auth-btn" type="button">Đăng nhập Google</button>
         <button id="logoutBtn" class="auth-btn logout hidden" type="button">Đăng xuất</button>
       </div>
@@ -638,8 +683,6 @@
         <option value="">Tất cả nhóm thuốc</option>
       </select>
       <button id="bhytToggleBtn" class="btn" type="button" title="Ẩn hoặc hiện mã ICD-10 và điều kiện BHYT">Ẩn BHYT &amp; ICD</button>
-      <button id="addBtn" class="btn btn-primary hidden" type="button">+ Thêm thuốc</button>
-      <button id="moreBtn" class="btn" type="button">Nạp / Xuất JSON</button>
     </div>
 
     <div class="renal-box">
