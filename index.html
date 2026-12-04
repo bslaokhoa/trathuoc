@@ -86,10 +86,14 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       font-size: 12px;
       max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .status-bar::-webkit-scrollbar { display: none; }
     .status-bar > * { flex-shrink: 0; white-space: nowrap; }
     .header-action-btn {
       padding: 5px 10px;
