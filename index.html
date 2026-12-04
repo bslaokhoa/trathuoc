@@ -39,7 +39,7 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
     .header-inner {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -106,7 +106,7 @@
     .auth-btn.logout:hover { background: rgba(255,255,255,0.28); }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 16px auto;
       padding: 0 14px 40px;
     }
@@ -118,12 +118,12 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .search-wrap {
-      flex: 1 1 280px;
+      flex: 1 1 260px;
     }
     input, select, textarea, button {
       font-family: inherit;
@@ -131,7 +131,7 @@
     }
     .input {
       width: 100%;
-      padding: 9px 12px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface);
@@ -143,7 +143,7 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
     .btn {
-      padding: 9px 13px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -157,6 +157,11 @@
       white-space: nowrap;
     }
     .btn:hover { background: var(--surface-2); }
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
     .btn-primary {
       background: var(--primary);
       border-color: var(--primary);
@@ -245,7 +250,7 @@
     }
     .calc-results {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 8px;
     }
     .calc-res-card {
@@ -323,8 +328,9 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
       gap: 12px;
+      align-items: start;
     }
     .card {
       background: var(--surface);
@@ -334,7 +340,7 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .card-top {
       display: flex;
@@ -344,7 +350,7 @@
     }
     .drug-name {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: #0f172a;
     }
@@ -352,6 +358,14 @@
       font-size: 12.5px;
       color: var(--primary);
       font-weight: 600;
+      margin-top: 2px;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: flex-end;
+      flex-shrink: 0;
     }
     .tag {
       font-size: 11.5px;
@@ -362,20 +376,144 @@
       font-weight: 600;
       white-space: nowrap;
     }
-    .kv {
-      font-size: 13px;
-      display: grid;
-      grid-template-columns: 105px 1fr;
-      gap: 4px 8px;
+    .tag-metric {
+      background: #e0f2fe;
+      color: #0369a1;
     }
-    .kv-label { color: var(--muted); font-weight: 600; }
-    .renal-alert {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
+    .tag-norenal {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .indication-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
       padding: 8px 10px;
-      border-radius: 7px;
+      font-size: 12.8px;
+    }
+    .indication-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .dose-tiers {
+      display: grid;
+      gap: 6px;
+    }
+    .dose-tier {
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.8px;
+    }
+    .dose-tier.active-tier {
+      background: #f0fdfa;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+    .dose-tier.dialysis-tier {
+      background: #f8fafc;
+      border-style: dashed;
+    }
+    .dose-tier-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dose-tier.active-tier .dose-tier-label::after {
+      content: "Phù hợp GFR đang chọn";
+      font-size: 10.5px;
+      background: #0f766e;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .dose-tier-val {
+      white-space: pre-line;
+      color: #1e293b;
+    }
+    .no-renal-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.8px;
+      color: #14532d;
+      display: grid;
+      gap: 4px;
+    }
+    .no-renal-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #15803d;
+    }
+    .note-box {
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
       font-size: 12.5px;
+      white-space: pre-line;
+      color: #334155;
+    }
+
+    .warn-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      white-space: pre-line;
+    }
+    .bhyt-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      display: grid;
+      gap: 5px;
+    }
+    .icd-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .icd-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .bhyt-text {
+      white-space: pre-line;
+      color: #1e293b;
+    }
+    .sources-box {
+      font-size: 11.8px;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 3px solid #94a3b8;
+      padding: 5px 9px;
+      border-radius: 0 6px 6px 0;
     }
     .card-actions {
       margin-top: auto;
@@ -383,14 +521,16 @@
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: flex-end;
+      align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     dialog {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0;
-      max-width: 580px;
+      max-width: 680px;
       width: calc(100% - 24px);
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
@@ -406,12 +546,38 @@
     .modal-body {
       padding: 16px 18px;
       display: grid;
-      gap: 11px;
+      gap: 10px;
       max-height: 75vh;
       overflow-y: auto;
     }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
     .form-row { display: grid; gap: 4px; }
     .form-row label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    .tier-editor-row {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .tier-editor-top {
+      display: grid;
+      grid-template-columns: 1.5fr 70px 70px auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .tier-editor-top { grid-template-columns: 1fr 1fr; }
+    }
     .modal-foot {
       padding: 12px 18px;
       border-top: 1px solid #e2e8f0;
@@ -449,8 +615,8 @@
       <div class="brand">
         <div class="brand-badge">RX</div>
         <div>
-          <h1>Tra Cứu Thuốc Lâm Sàng</h1>
-          <small>Offline-first PWA • Firebase Realtime Database (tra-thuoc)</small>
+          <h1>Tra Cứu Thuốc Lâm Sàng Bs Phước</h1>
+          <small>Offline-first PWA • Chuẩn Guideline Quốc tế &amp; Bộ Y tế VN</small>
         </div>
       </div>
       <div class="status-bar">
@@ -466,22 +632,23 @@
   <main class="container">
     <div class="toolbar">
       <div class="search-wrap">
-        <input id="searchInput" class="input" type="search" placeholder="Tìm theo hoạt chất, biệt dược, ICD-10, chỉ định... (Phím / để tìm)" autocomplete="off" />
+        <input id="searchInput" class="input" type="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
       </div>
       <select id="groupFilter" class="input" style="width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
       </select>
+      <button id="bhytToggleBtn" class="btn" type="button" title="Ẩn hoặc hiện mã ICD-10 và điều kiện BHYT">Ẩn BHYT &amp; ICD</button>
       <button id="addBtn" class="btn btn-primary hidden" type="button">+ Thêm thuốc</button>
-      <button id="moreBtn" class="btn" type="button">JSON / Sao lưu</button>
+      <button id="moreBtn" class="btn" type="button">Nạp / Xuất JSON</button>
     </div>
 
     <div class="renal-box">
       <div class="renal-top">
         <div class="renal-controls">
           <strong>Mức lọc cầu thận (CrCl / eGFR):</strong>
-          <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 45" />
-          <span class="meta-info">mL/phút (nổi bật cảnh báo chỉnh liều)</span>
-          <button id="toggleCalcBtn" class="btn btn-sm" type="button">Ẩn máy tính</button>
+          <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
+          <span class="meta-info">mL/phút (tự động tô sáng đúng ngưỡng riêng của từng thuốc)</span>
+          <button id="toggleCalcBtn" class="btn btn-sm" type="button">Tính eGFR / CrCl</button>
         </div>
         <div class="meta-info">
           <span id="countInfo">0 thuốc</span>
@@ -489,7 +656,7 @@
         </div>
       </div>
 
-      <div id="renalCalcPanel" class="calc-panel">
+      <div id="renalCalcPanel" class="calc-panel hidden">
         <div class="calc-grid">
           <div class="calc-field">
             <label for="calcAge">Tuổi (≥ 18)</label>
@@ -533,7 +700,7 @@
               <span id="egfrStageBadge" class="stage-pill hidden"></span>
             </div>
             <div class="calc-res-val" id="egfrVal">— <small>mL/phút/1.73m²</small></div>
-            <div class="calc-res-sub" id="egfrSub">Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024 (không phân biệt chủng tộc).</div>
+            <div class="calc-res-sub" id="egfrSub">Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024.</div>
             <div>
               <button id="applyEgfrBtn" type="button" class="btn btn-sm hidden">Dùng eGFR lọc thuốc</button>
             </div>
@@ -576,7 +743,7 @@
         </div>
 
         <div class="calc-note">
-          <span><strong>KDIGO 2024:</strong> eGFR dùng CKD-EPI 2021 (race-free); chỉnh liều thuốc ưu tiên CrCl (Cockcroft-Gault) theo tờ HDSD thuốc. Không áp dụng cho tổn thương thận cấp (AKI) hoặc phụ nữ mang thai.</span>
+          <span><strong>KDIGO 2024:</strong> eGFR dùng CKD-EPI 2021; chỉnh liều thuốc ưu tiên CrCl (Cockcroft-Gault) theo HDSD thuốc. Không áp dụng cho AKI hoặc phụ nữ mang thai.</span>
           <button id="resetCalcBtn" type="button" class="btn btn-sm">Xóa thông số</button>
         </div>
       </div>
@@ -594,55 +761,107 @@
       <div class="modal-body">
         <input type="hidden" id="drugId" />
         <div class="form-row">
-          <label for="activeIngredient">Hoạt chất / Tên thuốc *</label>
-          <input id="activeIngredient" class="input" required placeholder="VD: Enoxaparin sodium" />
+          <label for="activeIngredient">Tên thuốc / Hoạt chất &amp; đường dùng *</label>
+          <input id="activeIngredient" class="input" required placeholder="VD: Meropenem (Tiêm / Truyền tĩnh mạch IV)" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="drugGroup">Nhóm thuốc</label>
+            <input id="drugGroup" class="input" list="groupSuggestions" placeholder="VD: Kháng sinh" />
+            <datalist id="groupSuggestions">
+              <option value="Kháng sinh"></option>
+              <option value="Tiêu hóa"></option>
+              <option value="Tim mạch - Chống đông"></option>
+              <option value="Nội tiết - Chuyển hóa"></option>
+              <option value="Dinh dưỡng"></option>
+              <option value="Hô hấp - Dị ứng"></option>
+              <option value="Thần kinh - Giảm đau"></option>
+              <option value="Kháng virus"></option>
+              <option value="An thần - Tâm thần"></option>
+              <option value="Chống động kinh"></option>
+              <option value="Kháng nấm - Kháng lao"></option>
+              <option value="Corticoid - Miễn dịch"></option>
+              <option value="Cấp cứu - Điện giải"></option>
+            </datalist>
+          </div>
+          <div class="form-row">
+            <label for="renalMetric">Chỉ số đánh giá thận</label>
+            <select id="renalMetric" class="input">
+              <option value="CrCl">CrCl (Cockcroft-Gault)</option>
+              <option value="eGFR">eGFR (CKD-EPI)</option>
+            </select>
+          </div>
         </div>
         <div class="form-row">
-          <label for="brandNames">Biệt dược / Hàm lượng</label>
-          <input id="brandNames" class="input" placeholder="VD: Lovenox 40mg/0.4mL, Clexane" />
+          <label for="brandNames">Biệt dược / Hàm lượng (tùy chọn)</label>
+          <input id="brandNames" class="input" placeholder="VD: Meronem 500mg, 1g" />
         </div>
         <div class="form-row">
-          <label for="drugGroup">Nhóm thuốc</label>
-          <input id="drugGroup" class="input" placeholder="VD: Chống đông / Tim mạch" />
+          <label for="standardDose">Liều dùng &amp; Cách dùng theo chỉ định quan trọng</label>
+          <textarea id="standardDose" class="input" rows="3" placeholder="VD: Nhiễm khuẩn ổ bụng/tiết niệu: 1 g IV mỗi 8h; Viêm màng não: 2 g IV mỗi 8h; Truyền TM 15-30 phút hoặc truyền kéo dài 3 giờ."></textarea>
         </div>
         <div class="form-row">
-          <label for="dosing">Liều dùng thường quy</label>
-          <textarea id="dosing" class="input" rows="2" placeholder="VD: Dự phòng huyết khối: 40mg SC x 1 lần/ngày"></textarea>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="noRenalAdjustChk" />
+            <span>Không cần chỉnh liều theo chức năng thận</span>
+          </label>
+        </div>
+        <div id="renalTiersSection" class="form-row">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>Các mức chỉnh liều riêng theo ngưỡng lọc cầu thận</label>
+            <button type="button" id="addTierBtn" class="btn btn-sm">+ Thêm mức lọc</button>
+          </div>
+          <div id="tierEditorList" style="display:grid; gap:6px;"></div>
         </div>
         <div class="form-row">
-          <label for="renalAdjust">Hiệu chỉnh liều theo suy thận (CrCl / eGFR)</label>
-          <textarea id="renalAdjust" class="input" rows="2" placeholder="VD: CrCl < 30 mL/phút: 30mg SC x 1 lần/ngày"></textarea>
+          <label for="renalNote">Ghi chú chỉnh liều thận (tùy chọn)</label>
+          <input id="renalNote" class="input" placeholder="VD: Không cần chỉnh liều theo CrCl; tối đa 2 g/ngày nếu suy gan nặng kèm CrCl < 10" />
         </div>
         <div class="form-row">
-          <label for="bhytNotes">ICD-10 / Ghi chú BHYT & Lưu ý lâm sàng</label>
-          <textarea id="bhytNotes" class="input" rows="2" placeholder="VD: Theo dõi tiểu cầu; kiểm tra quy định BHYT theo mã bệnh"></textarea>
+          <label for="warning">Cảnh báo lâm sàng / Chống chỉ định / Tương tác</label>
+          <textarea id="warning" class="input" rows="2"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="icdCodes">Gợi ý mã ICD-10 (phân cách bằng dấu phẩy)</label>
+          <input id="icdCodes" class="input" placeholder="VD: A41, J15, J18, N10, K65, G00" />
+        </div>
+        <div class="form-row">
+          <label for="bhytNote">Điều kiện thanh toán BHYT (Thông tư 20/2022/TT-BYT)</label>
+          <textarea id="bhytNote" class="input" rows="2"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="sources">Nguồn tài liệu tham khảo chính thống</label>
+          <input id="sources" class="input" placeholder="VD: FDA Label; Dược thư QGVN 2022; QĐ 5631/QĐ-BYT; TT 20/2022/TT-BYT" />
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" id="cancelDialogBtn">Hủy</button>
-        <button type="submit" class="btn btn-primary">Lưu & Đồng bộ</button>
+        <button type="submit" class="btn btn-primary">Lưu &amp; Đồng bộ</button>
       </div>
     </form>
   </dialog>
 
   <dialog id="ioDialog">
     <div class="modal-head">
-      <h2>Xuất / Nhập dữ liệu JSON</h2>
+      <h2>Nạp / Xuất dữ liệu JSON</h2>
       <button type="button" class="btn btn-sm" id="closeIoBtn">✕</button>
     </div>
     <div class="modal-body">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Tải xuống JSON</button>
-        <button type="button" class="btn btn-sm hidden" id="restoreDefaultBtn">Khôi phục mẫu mặc định</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="pickJsonFileBtn">Chọn tệp .json từ máy</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+        <button type="button" class="btn btn-sm" id="exportJsonBtn">Tải xuống JSON</button>
+        <button type="button" class="btn btn-sm" id="restoreDefaultBtn">Khôi phục dữ liệu Đợt 1</button>
       </div>
       <div class="form-row">
-        <label for="jsonArea" id="jsonAreaLabel">Dữ liệu JSON (chế độ chỉ xem — đăng nhập Google để nhập/ghi đè)</label>
-        <textarea id="jsonArea" class="input" rows="10" readonly></textarea>
+        <label for="jsonArea" id="jsonAreaLabel">Dữ liệu JSON (chọn tệp .json từ máy hoặc dán JSON vào đây)</label>
+        <textarea id="jsonArea" class="input" rows="10"></textarea>
       </div>
     </div>
-    <div class="modal-foot">
+    <div class="modal-foot" style="flex-wrap:wrap;">
       <button type="button" class="btn" id="closeIoBtn2">Đóng</button>
-      <button type="button" class="btn btn-primary hidden" id="importJsonBtn">Nhập JSON & Đồng bộ</button>
+      <button type="button" class="btn btn-danger" id="importJsonBtn">Ghi đè toàn bộ</button>
+      <button type="button" class="btn btn-primary" id="mergeJsonBtn">Nạp &amp; Gộp thêm (Giữ thuốc cũ)</button>
     </div>
   </dialog>
 
@@ -666,8 +885,6 @@
     import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-    // Tùy chọn: điền email Google của riêng bạn vào đây để khóa quyền sửa chỉ cho 1 tài khoản duy nhất
-    // Ví dụ: const ALLOWED_EMAIL = "bacsi.phuoc@gmail.com"; (để "" nếu cho phép mọi tài khoản Google đã đăng nhập)
     const ALLOWED_EMAIL = "";
 
     const firebaseConfig = {
@@ -685,50 +902,274 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
     const drugsRef = ref(db, "drugs");
-    const LOCAL_KEY = "tra_cuu_thuoc_cache_v1";
+    const LOCAL_KEY = "tra_cuu_thuoc_cache_v4";
+    const PREFS_KEY = "tra_cuu_thuoc_ui_prefs_v2";
 
+    // Dữ liệu chuẩn hóa Đợt 1 — Chi tiết liều theo chỉ định, cách dùng và ngưỡng chỉnh liều thận riêng từng thuốc
     const DEFAULT_DRUGS = [
       {
-        id: "enoxaparin",
-        activeIngredient: "Enoxaparin sodium",
-        brandNames: "Lovenox, Clexane (20mg, 40mg, 60mg)",
-        drugGroup: "Chống đông",
-        dosing: "Dự phòng huyết khối: 40mg SC x 1 lần/ngày. Điều trị: 1mg/kg SC mỗi 12h hoặc 1.5mg/kg SC mỗi 24h.",
-        renalAdjust: "CrCl < 30 mL/phút: Dự phòng 30mg SC x 1 lần/ngày; điều trị 1mg/kg SC x 1 lần/ngày.",
-        bhytNotes: "Theo dõi công thức máu / tiểu cầu; chú ý nguy cơ chảy máu ở người cao tuổi."
-      },
-      {
-        id: "apixaban",
-        activeIngredient: "Apixaban",
-        brandNames: "Eliquis (2.5mg, 5mg)",
-        drugGroup: "Chống đông (NOAC)",
-        dosing: "Rung nhĩ: 5mg PO x 2 lần/ngày.",
-        renalAdjust: "Giảm còn 2.5mg PO x 2 lần/ngày nếu >= 2 tiêu chuẩn: tuổi >= 80, cân nặng <= 60kg, Creatinine huyết thanh >= 1.5 mg/dL (133 µmol/L). Thận trọng khi CrCl 15-29 mL/phút.",
-        bhytNotes: "Kiểm tra tương tác thuốc (CYP3A4 / P-gp) và chỉ định ICD-10 theo danh mục BHYT."
-      },
-      {
-        id: "metformin",
-        activeIngredient: "Metformin hydrochloride",
-        brandNames: "Glucophage, Siofor (500mg, 850mg, 1000mg)",
-        drugGroup: "Đái tháo đường",
-        dosing: "Khởi đầu 500mg PO x 1-2 lần/ngày cùng bữa ăn, tối đa 2000-2550mg/ngày.",
-        renalAdjust: "eGFR 45-59: theo dõi chức năng thận mỗi 3-6 tháng. eGFR 30-44: tối đa 1000mg/ngày (không khởi đầu mới). eGFR < 30: chống chỉ định.",
-        bhytNotes: "Tạm ngưng khi dùng thuốc cản quang iod có nguy cơ suy thận cấp hoặc nhiễm toan lactic."
-      },
-      {
-        id: "piperacillin-tazobactam",
-        activeIngredient: "Piperacillin / Tazobactam",
-        brandNames: "Tazocin (4.5g)",
+        id: "amoxicillin_clavulanate",
+        activeIngredient: "Amoxicillin / Acid clavulanic (Uống / Tiêm tĩnh mạch IV)",
+        brandNames: "Augmentin, Klamentin (500/125mg, 875/125mg, 1g/0.2g)",
         drugGroup: "Kháng sinh",
-        dosing: "Nhiễm khuẩn nặng / bệnh viện: 4.5g IV mỗi 6-8 giờ (truyền tĩnh mạch).",
-        renalAdjust: "CrCl 20-40 mL/phút: 2.25g IV mỗi 6h (hoặc 4.5g mỗi 8h tùy phác đồ). CrCl < 20 mL/phút: 2.25g IV mỗi 8h.",
-        bhytNotes: "Cân nhắc kháng sinh đồ, phân tầng nguy cơ vi khuẩn đa kháng và quy chế sử dụng kháng sinh."
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Uống — Nhiễm khuẩn nhẹ/TB: 500/125 mg mỗi 8–12 giờ. Nhiễm khuẩn nặng/hô hấp/viêm xoang cấp: 875/125 mg mỗi 12 giờ (hoặc 500/125 mg mỗi 8 giờ). Uống ngay đầu bữa ăn để tăng dung nạp và hấp thu clavulanat.\n• Tiêm truyền IV — Nhiễm khuẩn nặng/không uống được: 1 g/0.2 g mỗi 8 giờ (nhiễm khuẩn rất nặng: mỗi 6 giờ). Dự phòng phẫu thuật: 1 g/0.2 g IV 30–60 phút trước rạch da (lặp lại mỗi 2–3 giờ nếu mổ kéo dài). Tiêm TM chậm 3–4 phút hoặc truyền TM 30–40 phút (KHÔNG tiêm bắp).",
+        renalNote: "Lưu ý giới hạn Acid clavulanic tối đa 1200 mg/ngày ở người lớn; tránh dùng viên hàm lượng cao 875/125 mg khi CrCl < 30 mL/phút.",
+        renalTiers: [
+          { label: "CrCl ≥ 30 mL/phút", min: 30, max: null, isDialysis: false, dose: "Không cần chỉnh liều (dùng liều thường quy theo chỉ định)." },
+          { label: "CrCl 10 – 29 mL/phút", min: 10, max: 29.9, isDialysis: false, dose: "• Uống: 500/125 mg mỗi 12 giờ (KHÔNG dùng viên 875/125 mg).\n• IV: Khởi đầu 1 g/0.2 g, sau đó 500/100 mg mỗi 12 giờ." },
+          { label: "CrCl < 10 mL/phút", min: 0, max: 9.9, isDialysis: false, dose: "• Uống: 500/125 mg mỗi 24 giờ.\n• IV: Khởi đầu 1 g/0.2 g, sau đó 500/100 mg mỗi 24 giờ." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Dùng liều như CrCl < 10 mL/phút và bổ sung 1 liều sau mỗi buổi lọc máu (thuốc bị lọc qua màng HD)." }
+        ],
+        warning: "Quá mẫn với Penicillin/Beta-lactam. Nguy cơ vàng da ứ mật (đặc biệt ở người cao tuổi, nam giới dùng kéo dài > 14 ngày). Tránh chế phẩm 875/125 mg khi CrCl < 30 mL/phút.",
+        icdCodes: "J01, J02, J03, J15, J18, J20, J44.1, N39.0, L03",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán dạng uống (hạng ĐB, I, II, III, IV) và dạng tiêm (theo phân hạng BV) khi có chỉ định nhiễm khuẩn hô hấp, tiết niệu, da - mô mềm hoặc dự phòng phẫu thuật phù hợp HDSD/Dược thư QGVN.",
+        sources: "FDA Augmentin Label; Lexicomp / UNMC Renal Antimicrobial Dosing Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT"
+      },
+      {
+        id: "piperacillin_tazobactam",
+        activeIngredient: "Piperacillin / Tazobactam (Truyền tĩnh mạch IV)",
+        brandNames: "Tazocin, Zosyn (4.5g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn ổ bụng, da - mô mềm, tiết niệu biến chứng: 3.375 g mỗi 6 giờ hoặc 4.5 g mỗi 8 giờ.\n• Viêm phổi bệnh viện (HAP/VAP), sốt giảm bạch cầu trung tính, nghi ngờ Pseudomonas aeruginosa: 4.5 g mỗi 6 giờ.\n• Cách dùng: Truyền tĩnh mạch trong 30 phút; khuyến cáo truyền kéo dài 3–4 giờ (liều nạp 4.5 g trong 30 phút, sau đó duy trì truyền 3–4 giờ) để tối ưu PK/PD (T>MIC).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl > 40 mL/phút", min: 40.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (4.5 g mỗi 6–8 giờ tùy chỉ định)." },
+          { label: "CrCl 20 – 40 mL/phút", min: 20, max: 40, isDialysis: false, dose: "2.25 g mỗi 6 giờ (viêm phổi bệnh viện / Pseudomonas: 3.375 g mỗi 6 giờ)." },
+          { label: "CrCl < 20 mL/phút", min: 0, max: 19.9, isDialysis: false, dose: "2.25 g mỗi 8 giờ (viêm phổi bệnh viện / Pseudomonas: 2.25 g mỗi 6 giờ)." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "2.25 g mỗi 12 giờ (viêm phổi bệnh viện: 2.25 g mỗi 8 giờ), bổ sung 0.75 g sau mỗi buổi lọc máu." }
+        ],
+        warning: "Phối hợp với Vancomycin làm tăng đáng kể nguy cơ tổn thương thận cấp (AKI) — theo dõi sát Creatinin hàng ngày. Chứa hàm lượng Natri đáng kể (cân nhắc ở bệnh nhân suy tim/tăng huyết áp).",
+        icdCodes: "A41, J15, J18, J69.0, K65, N10, L03",
+        bhytNote: "• Thông tư 20/2022/TT-BYT & QĐ 5631/QĐ-BYT: Kháng sinh phổ rộng chống Pseudomonas — cần biên bản hội chẩn duyệt kháng sinh ưu tiên, phiếu cấy vi khuẩn/kháng sinh đồ hoặc giải trình nhiễm khuẩn nặng/viêm phổi bệnh viện.",
+        sources: "FDA Zosyn Label; Nebraska Medicine ASP Renal Dosing; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT"
+      },
+      {
+        id: "ampicillin_sulbactam",
+        activeIngredient: "Ampicillin / Sulbactam (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
+        brandNames: "Unasyn (1.5g, 3g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn nhẹ – trung bình: 1.5 g (1g/0.5g) mỗi 6 giờ.\n• Viêm phổi hít, nhiễm khuẩn ổ bụng, phụ khoa, da - mô mềm nặng: 3 g (2g/1g) mỗi 6 giờ (tối đa 12 g/ngày theo tổng liều).\n• Nhiễm khuẩn Acinetobacter baumannii đa kháng: Có thể dùng liều cao sulbactam (6–9 g sulbactam/ngày chia 3–4 lần) theo kháng sinh đồ.\n• Cách dùng: Truyền tĩnh mạch trong 15–30 phút (hoặc tiêm TM chậm > 10–15 phút; tiêm bắp sâu).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl ≥ 30 mL/phút", min: 30, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1.5 – 3 g mỗi 6 – 8 giờ tùy chỉ định)." },
+          { label: "CrCl 15 – 29 mL/phút", min: 15, max: 29.9, isDialysis: false, dose: "1.5 – 3 g mỗi 12 giờ." },
+          { label: "CrCl 5 – 14 mL/phút", min: 0, max: 14.9, isDialysis: false, dose: "1.5 – 3 g mỗi 24 giờ." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "1.5 – 3 g mỗi 24 giờ, dùng liều sau buổi lọc máu vào ngày chạy thận." }
+        ],
+        warning: "Quá mẫn Beta-lactam. Theo dõi chức năng gan và công thức máu khi điều trị kéo dài. Không pha chung với Aminoglycosid trong cùng bơm tiêm/chai truyền (bất hoạt lẫn nhau).",
+        icdCodes: "J15, J18, J69.0, K65, K81, L03, N73",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán dạng tiêm theo phân hạng BV trong điều trị viêm phổi hít, nhiễm khuẩn ổ bụng, phụ khoa, da - mô mềm nặng (cần ghi rõ chẩn đoán nhiễm khuẩn trong hồ sơ).",
+        sources: "FDA Unasyn Label; UNMC Antimicrobial Renal Dosing Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT"
+      },
+      {
+        id: "cefazolin",
+        activeIngredient: "Cefazolin (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
+        brandNames: "Kefzol, Cefazolin (1g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn nhẹ (cầu khuẩn Gram+ nhạy cảm) / Viêm phổi phế cầu: 500 mg mỗi 8–12 giờ. Tiết niệu không biến chứng: 1 g mỗi 12 giờ.\n• Nhiễm khuẩn trung bình – nặng: 1 g mỗi 8 giờ.\n• Nhiễm khuẩn huyết MSSA, viêm nội tâm mạc, viêm tủy xương: 1.5 – 2 g mỗi 6–8 giờ.\n• Dự phòng phẫu thuật: 2 g IV (< 120 kg) hoặc 3 g IV (≥ 120 kg) tiêm trong 30–60 phút trước rạch da; lặp lại 1–2 g mỗi 4 giờ nếu phẫu thuật kéo dài hoặc mất máu > 1500 mL.",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl ≥ 55 mL/phút", min: 55, max: null, isDialysis: false, dose: "Không cần chỉnh liều (dùng liều thường quy theo chỉ định)." },
+          { label: "CrCl 35 – 54 mL/phút", min: 35, max: 54.9, isDialysis: false, dose: "Giữ liều đầy đủ mỗi 8 giờ (hoặc mỗi 12 giờ nếu nhiễm khuẩn nhẹ/trung bình)." },
+          { label: "CrCl 11 – 34 mL/phút", min: 11, max: 34.9, isDialysis: false, dose: "Giảm 50% liều thường dùng, mỗi 12 giờ (0.5 – 1 g mỗi 12 giờ)." },
+          { label: "CrCl ≤ 10 mL/phút", min: 0, max: 10.9, isDialysis: false, dose: "Giảm 50% liều thường dùng, mỗi 18 – 24 giờ (0.5 – 1 g mỗi 24 giờ)." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "0.5 – 1 g sau mỗi buổi lọc máu (hoặc 1 – 2 g sau lọc 3 lần/tuần)." }
+        ],
+        warning: "Không thấm tốt qua hàng rào máu não (không dùng điều trị viêm màng não). Thận trọng ở người có tiền sử phản vệ với Penicillin.",
+        icdCodes: "L03, M86, I33, Z98.8",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán rộng rãi từ tuyến xã/huyện đến TW (+ + + +) cho dự phòng phẫu thuật sạch/sạch-nhiễm, nhiễm khuẩn da - mô mềm, nhiễm khuẩn huyết do MSSA.",
+        sources: "FDA Cefazolin Label (2024); ASHP Surgical Prophylaxis; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 180)"
+      },
+      {
+        id: "ceftriaxon",
+        activeIngredient: "Ceftriaxon (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
+        brandNames: "Rocephin (1g, 2g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: true,
+        standardDose: "• Viêm phổi cộng đồng nhập viện, viêm thận - bể thận, nhiễm khuẩn ổ bụng: 1 – 2 g mỗi 24 giờ.\n• Viêm màng não mủ, viêm nội tâm mạc nhiễm khuẩn: 2 g mỗi 12 giờ (tối đa 4 g/ngày).\n• Bệnh lậu không biến chứng: 500 mg tiêm bắp (IM) 1 liều duy nhất.\n• Cách dùng: Truyền tĩnh mạch trong 30 phút (hoặc tiêm TM chậm 2–4 phút). Nếu tiêm bắp (IM): pha với dung dịch Lidocain 1% (KHÔNG dùng dung dịch có Lidocain để tiêm tĩnh mạch).",
+        renalNote: "Không cần chỉnh liều theo mức lọc cầu thận (thải trừ kép gan - mật & thận). Chỉ giới hạn tối đa 2 g/24 giờ nếu có suy gan nặng phối hợp CrCl < 10 mL/phút; không cần bù liều sau lọc máu HD.",
+        renalTiers: [],
+        warning: "CHỐNG CHỈ ĐỊNH pha chung hoặc truyền cùng đường truyền (kể cả qua chạc ba) với dung dịch chứa Calci (như Ringer Lactat) do nguy cơ kết tủa gây thuyên tắc phổi/thận.",
+        icdCodes: "J15, J18, N10, K65, K81, A41, G00",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) cho viêm phổi cộng đồng nhập viện, viêm thận - bể thận, nhiễm khuẩn ổ bụng, viêm màng não.",
+        sources: "FDA Rocephin Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 198)"
+      },
+      {
+        id: "ceftazidim",
+        activeIngredient: "Ceftazidim (Tiêm / Truyền tĩnh mạch IV)",
+        brandNames: "Fortum, Fortaz (1g, 2g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn tiết niệu biến chứng: 500 mg mỗi 8–12 giờ (hoặc 1 g mỗi 8–12 giờ).\n• Nhiễm khuẩn hô hấp dưới, da - mô mềm, xương khớp mức độ TB: 1 g mỗi 8 giờ.\n• Viêm phổi bệnh viện, sốt giảm bạch cầu trung tính, nhiễm khuẩn nặng / nghi ngờ Pseudomonas aeruginosa, viêm màng não: 2 g mỗi 8 giờ.\n• Cách dùng: Truyền TM trong 15–30 phút (hoặc truyền kéo dài 3 giờ cho nhiễm khuẩn nặng/Pseudomonas).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl > 50 mL/phút", min: 50.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1 – 2 g mỗi 8 giờ tùy chỉ định)." },
+          { label: "CrCl 31 – 50 mL/phút", min: 31, max: 50, isDialysis: false, dose: "1 g mỗi 12 giờ (nhiễm khuẩn nặng / Pseudomonas: có thể dùng 1 – 2 g mỗi 12 giờ)." },
+          { label: "CrCl 16 – 30 mL/phút", min: 16, max: 30.9, isDialysis: false, dose: "1 g mỗi 24 giờ." },
+          { label: "CrCl 6 – 15 mL/phút", min: 6, max: 15.9, isDialysis: false, dose: "Liều nạp 1 g, sau đó 500 mg mỗi 24 giờ." },
+          { label: "CrCl ≤ 5 mL/phút", min: 0, max: 5.9, isDialysis: false, dose: "Liều nạp 1 g, sau đó 500 mg mỗi 48 giờ." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Liều nạp 1 g, sau đó 1 g sau mỗi buổi lọc máu." }
+        ],
+        warning: "Tích lũy thuốc ở bệnh nhân suy thận không chỉnh liều có thể gây độc thần kinh (lú lẫn, giật cơ, co giật, trạng thái động kinh không co giật ở người cao tuổi).",
+        icdCodes: "J15, J18, N10, A41, G00",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) cho nhiễm khuẩn nặng, nghi ngờ/xác định Pseudomonas aeruginosa hoặc viêm phổi bệnh viện.",
+        sources: "FDA Fortaz Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 193)"
+      },
+      {
+        id: "cefotaxim",
+        activeIngredient: "Cefotaxim (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
+        brandNames: "Claforan (1g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn trung bình (hô hấp dưới, tiết niệu, da - mô mềm): 1 g mỗi 8–12 giờ.\n• Nhiễm khuẩn nặng / Viêm phúc mạc nhiễm khuẩn nguyên phát (SBP) ở bệnh nhân xơ gan: 2 g mỗi 8 giờ.\n• Nhiễm khuẩn đe dọa tính mạng / Viêm màng não mủ: 2 g mỗi 4–6 giờ (tối đa 12 g/ngày).\n• Cách dùng: Tiêm TM chậm 3–5 phút hoặc truyền TM 20–30 phút (không tiêm TM nhanh < 1 phút vì nguy cơ loạn nhịp).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl ≥ 20 mL/phút", min: 20, max: null, isDialysis: false, dose: "Không cần chỉnh liều thường quy (CrCl 20–50 có thể giãn cách mỗi 8–12 giờ tùy mức độ nặng)." },
+          { label: "CrCl < 20 mL/phút", min: 0, max: 19.9, isDialysis: false, dose: "Giảm 50% tổng liều ngày (1 – 2 g mỗi 12 giờ, hoặc 1 g mỗi 12–24 giờ)." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "1 – 2 g mỗi 24 giờ, dùng liều sau buổi lọc máu vào ngày chạy thận." }
+        ],
+        warning: "Cần chỉnh liều khi CrCl < 20 mL/phút (khác với Ceftriaxon). Tiêm tĩnh mạch chậm 3–5 phút hoặc truyền ngắn để tránh loạn nhịp.",
+        icdCodes: "J15, J18, N10, K65, A41, G00",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) trong nhiễm khuẩn nặng hô hấp dưới, tiết niệu, viêm phúc mạc nhiễm khuẩn nguyên phát (xơ gan), viêm màng não.",
+        sources: "FDA Claforan Label; EASL SBP Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 187)"
+      },
+      {
+        id: "cefuroxim",
+        activeIngredient: "Cefuroxim (Uống Cefuroxim axetil / Tiêm truyền IV)",
+        brandNames: "Zinnat (250mg, 500mg), Zinacef (750mg, 1.5g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Uống (Cefuroxim axetil): Viêm họng, amidan, tiết niệu không biến chứng: 250 mg mỗi 12 giờ. Viêm phổi cộng đồng, đợt cấp COPD, viêm xoang cấp: 500 mg mỗi 12 giờ. BẮT BUỘC uống ngay sau bữa ăn để tăng sinh khả dụng.\n• Tiêm truyền IV: Nhiễm khuẩn vừa: 750 mg mỗi 8 giờ. Viêm phổi nặng/nhiễm khuẩn huyết: 1.5 g mỗi 8 giờ. Dự phòng phẫu thuật: 1.5 g IV 30–60 phút trước rạch da.",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl > 20 mL/phút", min: 20.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều cả dạng uống và dạng tiêm truyền IV." },
+          { label: "CrCl 10 – 20 mL/phút", min: 10, max: 20, isDialysis: false, dose: "• Uống: 250 – 500 mg mỗi 12 giờ.\n• IV: 750 mg mỗi 12 giờ." },
+          { label: "CrCl < 10 mL/phút", min: 0, max: 9.9, isDialysis: false, dose: "• Uống: 250 mg mỗi 24 giờ.\n• IV: 750 mg mỗi 24 giờ." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Bổ sung 1 liều 750 mg IV sau mỗi buổi lọc máu." }
+        ],
+        warning: "Dạng uống không tương đương liều mg-sang-mg với dạng tiêm truyền. Các thuốc kháng acid/PPI có thể làm giảm hấp thu dạng uống.",
+        icdCodes: "J01, J02, J03, J15, J18, J20, J44.1, N39.0, L03",
+        bhytNote: "• Thông tư 20/2022/TT-BYT: Dạng uống thanh toán mọi tuyến (+ + + +), dạng tiêm tại BV hạng ĐB, I, II, III (+ + +) cho nhiễm khuẩn hô hấp, tiết niệu, da - mô mềm.",
+        sources: "FDA Zinacef / Ceftin Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 199)"
+      },
+      {
+        id: "meropenem",
+        activeIngredient: "Meropenem (Tiêm / Truyền tĩnh mạch IV)",
+        brandNames: "Meronem (500mg, 1g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn da - mô mềm phức tạp, tiết niệu: 500 mg – 1 g mỗi 8 giờ.\n• Nhiễm khuẩn ổ bụng, viêm phổi bệnh viện (HAP/VAP), sốt giảm bạch cầu trung tính, Pseudomonas: 1 g mỗi 8 giờ.\n• Viêm màng não mủ / Nhiễm khuẩn TKTW / Vi khuẩn MIC cao: 2 g mỗi 8 giờ.\n• Cách dùng: Truyền TM trong 15–30 phút (hoặc truyền kéo dài 3 giờ để tối ưu PK/PD ở bệnh nhân nặng/ICU).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl > 50 mL/phút", min: 50.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1 g mỗi 8 giờ; viêm màng não: 2 g mỗi 8 giờ)." },
+          { label: "CrCl 26 – 50 mL/phút", min: 26, max: 50, isDialysis: false, dose: "1 g mỗi 12 giờ (liều gốc 2 g q8h → 2 g mỗi 12 giờ)." },
+          { label: "CrCl 10 – 25 mL/phút", min: 10, max: 25.9, isDialysis: false, dose: "500 mg mỗi 12 giờ (liều gốc 2 g q8h → 1 g mỗi 12 giờ)." },
+          { label: "CrCl < 10 mL/phút", min: 0, max: 9.9, isDialysis: false, dose: "500 mg mỗi 24 giờ (liều gốc 2 g q8h → 1 g mỗi 24 giờ)." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Dùng liều như CrCl < 10 mL/phút, truyền sau buổi lọc máu vào ngày chạy thận." }
+        ],
+        warning: "Làm giảm rất nhanh nồng độ Acid Valproic huyết thanh → tránh phối hợp do nguy cơ co giật bùng phát.",
+        icdCodes: "A41, J15, J18, N10, K65, G00",
+        bhytNote: "• Thông tư 20/2022/TT-BYT (STT 204, thuốc đánh dấu *): Chỉ thanh toán tại BV hạng đặc biệt, hạng I, II và BV chuyên khoa lao - phổi (+ +). Bắt buộc hội chẩn duyệt kháng sinh ưu tiên theo QĐ 5631/QĐ-BYT.",
+        sources: "FDA Merrem IV Label; Dược thư Quốc gia VN 2022; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT (STT 204)"
+      },
+      {
+        id: "ertapenem",
+        activeIngredient: "Ertapenem (Truyền tĩnh mạch IV / Tiêm bắp IM)",
+        brandNames: "Invanz (1g)",
+        drugGroup: "Kháng sinh",
+        renalMetric: "CrCl",
+        noRenalAdjust: false,
+        standardDose: "• Nhiễm khuẩn ổ bụng phức tạp, vùng chậu cấp, bàn chân ĐTĐ / da mô mềm, CAP nhập viện, viêm thận - bể thận do vi khuẩn sinh ESBL: 1 g mỗi 24 giờ.\n• Dự phòng phẫu thuật đại trực tràng: 1 g IV liều duy nhất trong vòng 1 giờ trước rạch da.\n• Cách dùng: Truyền TM trong 30 phút (hoặc tiêm bắp sâu sau khi pha với Lidocain 1%, tối đa 7 ngày IM).",
+        renalNote: "",
+        renalTiers: [
+          { label: "CrCl > 30 mL/phút", min: 30.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1 g mỗi 24 giờ)." },
+          { label: "CrCl ≤ 30 mL/phút", min: 0, max: 30, isDialysis: false, dose: "500 mg mỗi 24 giờ." },
+          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "500 mg mỗi 24 giờ; nếu dùng liều trong vòng 6 giờ trước buổi lọc máu thì bù thêm 150 mg sau lọc." }
+        ],
+        warning: "Tương tác mạnh làm giảm nồng độ Acid Valproic → nguy cơ co giật. Không phủ được Pseudomonas aeruginosa hay Acinetobacter baumannii.",
+        icdCodes: "K65, K81, N10, J18, L03, E11.5",
+        bhytNote: "• Thông tư 20/2022/TT-BYT (STT 202, thuốc đánh dấu *): Thanh toán tại BV hạng ĐB, I, II (+ +). Yêu cầu hội chẩn duyệt kháng sinh ưu tiên theo QĐ 5631/QĐ-BYT, phiếu cấy/kháng sinh đồ (vi khuẩn sinh ESBL) hoặc giải trình nhiễm khuẩn nặng.",
+        sources: "FDA Invanz Label; Dược thư Quốc gia VN 2022; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT (STT 202)"
       }
     ];
 
+    function convertLegacyTiers(item, metric) {
+      const tiers = [];
+      if (item.dose60) tiers.push({ label: `${metric} ≥ 60 mL/phút`, min: 60, max: null, isDialysis: false, dose: String(item.dose60).trim() });
+      if (item.dose30_59) tiers.push({ label: `${metric} 30 – 59 mL/phút`, min: 30, max: 59.9, isDialysis: false, dose: String(item.dose30_59).trim() });
+      if (item.dose15_29) tiers.push({ label: `${metric} 15 – 29 mL/phút`, min: 15, max: 29.9, isDialysis: false, dose: String(item.dose15_29).trim() });
+      if (item.doseLt15) tiers.push({ label: `${metric} < 15 mL/phút / HD`, min: 0, max: 14.9, isDialysis: false, dose: String(item.doseLt15).trim() });
+      return tiers;
+    }
+
+    function normalizeRecord(item, fallbackId = "") {
+      const name = String(item.activeIngredient || item.name || "").trim();
+      const group = String(item.drugGroup || item.group || "").trim();
+      const metric = String(item.renalMetric || "CrCl").trim() || "CrCl";
+      const noRenalAdjust = Boolean(item.noRenalAdjust);
+      const standardDose = String(item.standardDose || item.dose60 || item.dosing || "").trim();
+      const renalNote = String(item.renalNote || item.renalAdjust || "").trim();
+      let renalTiers = Array.isArray(item.renalTiers) ? item.renalTiers.map((t) => ({
+        label: String(t.label || "").trim(),
+        min: t.min !== undefined && t.min !== null && t.min !== "" ? Number(t.min) : null,
+        max: t.max !== undefined && t.max !== null && t.max !== "" ? Number(t.max) : null,
+        isDialysis: Boolean(t.isDialysis),
+        dose: String(t.dose || "").trim()
+      })).filter((t) => t.label || t.dose) : [];
+
+      if (!noRenalAdjust && renalTiers.length === 0) {
+        renalTiers = convertLegacyTiers(item, metric);
+      }
+
+      const bhytNote = String(item.bhytNote || item.bhytNotes || "").trim();
+      return {
+        id: item.id || fallbackId || (slugify(name || "thuoc") + "-" + Math.random().toString(36).slice(2, 6)),
+        activeIngredient: name,
+        brandNames: String(item.brandNames || "").trim(),
+        drugGroup: group,
+        renalMetric: metric,
+        noRenalAdjust,
+        standardDose,
+        renalNote,
+        renalTiers,
+        warning: String(item.warning || "").trim(),
+        icdCodes: String(item.icdCodes || "").trim(),
+        bhytNote,
+        sources: String(item.sources || item.source || "").trim(),
+        updatedAt: item.updatedAt || Date.now(),
+        updatedBy: item.updatedBy || ""
+      };
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { hideBhyt: false };
+    }
+    function savePrefs(p) {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+
+    let uiPrefs = loadPrefs();
     let drugs = loadLocal();
     let currentUser = null;
     let canEdit = false;
+    let modalTiers = [];
 
     const $ = (id) => document.getElementById(id);
     let toastTimer = null;
@@ -762,10 +1203,10 @@
         const raw = localStorage.getItem(LOCAL_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed) && parsed.length) return parsed.map((d) => normalizeRecord(d, d.id));
         }
       } catch (_) {}
-      return [...DEFAULT_DRUGS];
+      return DEFAULT_DRUGS.map((d) => normalizeRecord(d, d.id));
     }
 
     function saveLocal(list) {
@@ -783,6 +1224,19 @@
     window.addEventListener("offline", updateNetStatus);
     updateNetStatus();
 
+    function applyToggleButtonsUI() {
+      const bBtn = $("bhytToggleBtn");
+      bBtn.classList.toggle("active", !!uiPrefs.hideBhyt);
+      bBtn.textContent = uiPrefs.hideBhyt ? "Đang ẩn BHYT & ICD" : "Ẩn BHYT & ICD";
+    }
+
+    $("bhytToggleBtn").addEventListener("click", () => {
+      uiPrefs.hideBhyt = !uiPrefs.hideBhyt;
+      savePrefs(uiPrefs);
+      applyToggleButtonsUI();
+      render();
+    });
+
     function applyAuthUI() {
       if (currentUser) {
         $("loginBtn").classList.add("hidden");
@@ -797,12 +1251,9 @@
       }
 
       $("addBtn").classList.toggle("hidden", !canEdit);
-      $("restoreDefaultBtn").classList.toggle("hidden", !canEdit);
-      $("importJsonBtn").classList.toggle("hidden", !canEdit);
-      $("jsonArea").readOnly = !canEdit;
       $("jsonAreaLabel").textContent = canEdit
-        ? "Dữ liệu JSON (có thể chỉnh sửa hoặc dán JSON mới để đồng bộ lên Firebase)"
-        : "Dữ liệu JSON (chế độ chỉ xem — đăng nhập Google để chỉnh sửa)";
+        ? "Dữ liệu JSON (chọn tệp .json từ máy hoặc dán JSON mới để đồng bộ Firebase)"
+        : "Dữ liệu JSON (chọn tệp .json hoặc dán JSON để nạp vào máy; đăng nhập Google để đồng bộ Firebase)";
 
       const badge = $("modeBadge");
       if (canEdit) {
@@ -852,7 +1303,7 @@
       $("dbText").textContent = "Firebase: Đã đồng bộ";
       const val = snap.val();
       if (val && typeof val === "object") {
-        const arr = Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key }));
+        const arr = Object.entries(val).map(([key, item]) => normalizeRecord(item, key));
         drugs = arr;
         saveLocal(drugs);
         render();
@@ -861,7 +1312,7 @@
       }
     }, (err) => {
       $("dbDot").className = "dot err";
-      $("dbText").textContent = "Firebase: Lỗi / Quyền đọc";
+      $("dbText").textContent = "Firebase: Dùng dữ liệu nội bộ";
       console.warn("Firebase read error:", err);
       render();
     });
@@ -877,7 +1328,7 @@
     function slugify(str = "") {
       return str
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "") || ("drug-" + Date.now());
@@ -890,6 +1341,14 @@
         groups.map((g) => `<option value="${escapeHtml(g)}" ${g === cur ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
     }
 
+    function tierMatchesGfr(tier, gfrVal) {
+      if (Number.isNaN(gfrVal) || gfrVal < 0 || tier.isDialysis) return false;
+      if (tier.min === null && tier.max === null) return false;
+      const geMin = tier.min === null || gfrVal >= tier.min;
+      const leMax = tier.max === null || gfrVal <= tier.max;
+      return geMin && leMax;
+    }
+
     function render() {
       renderGroupOptions();
       const q = $("searchInput").value.trim().toLowerCase();
@@ -900,9 +1359,12 @@
       const filtered = drugs.filter((d) => {
         if (grp && (d.drugGroup || "").trim() !== grp) return false;
         if (!q) return true;
-        const hay = [d.activeIngredient, d.brandNames, d.drugGroup, d.dosing, d.renalAdjust, d.bhytNotes]
-          .join(" ")
-          .toLowerCase();
+        const tierHay = (d.renalTiers || []).map((t) => `${t.label} ${t.dose}`).join(" ");
+        const hay = [
+          d.activeIngredient, d.brandNames, d.drugGroup,
+          d.standardDose, d.renalNote, tierHay,
+          d.warning, d.icdCodes, d.bhytNote, d.sources
+        ].join(" ").toLowerCase();
         return hay.includes(q);
       });
 
@@ -914,11 +1376,65 @@
       }
 
       $("drugList").innerHTML = filtered.map((d) => {
-        const renalBlock = hasGfr && d.renalAdjust
-          ? `<div class="renal-alert"><strong>Chú ý suy thận (CrCl/eGFR ${gfrVal}):</strong> ${escapeHtml(d.renalAdjust)}</div>`
+        const metric = d.renalMetric || "CrCl";
+        const tiers = d.renalTiers || [];
+
+        const indicationHtml = d.standardDose ? `
+          <div class="indication-box">
+            <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
+            <div class="dose-tier-val">${escapeHtml(d.standardDose)}</div>
+          </div>
+        ` : "";
+
+        let renalSectionHtml = "";
+        if (d.noRenalAdjust) {
+          renalSectionHtml = `
+            <div class="no-renal-box">
+              <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
+              ${d.renalNote ? `<div>${escapeHtml(d.renalNote)}</div>` : ""}
+            </div>
+          `;
+        } else {
+          const tierBlocks = tiers.map((t) => {
+            const isMatch = hasGfr && tierMatchesGfr(t, gfrVal);
+            return `
+              <div class="dose-tier ${isMatch ? "active-tier" : ""} ${t.isDialysis ? "dialysis-tier" : ""}">
+                <div class="dose-tier-label">${escapeHtml(t.label)}</div>
+                <div class="dose-tier-val">${escapeHtml(t.dose)}</div>
+              </div>
+            `;
+          }).join("");
+
+          const noteBlock = d.renalNote ? `
+            <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${escapeHtml(d.renalNote)}</div>
+          ` : "";
+
+          renalSectionHtml = `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
+        }
+
+        const warnHtml = d.warning
+          ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${escapeHtml(d.warning)}</div>`
           : "";
 
-        const actionsBlock = canEdit
+        let bhytHtml = "";
+        if (!uiPrefs.hideBhyt) {
+          const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const icdChips = icds.length
+            ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
+            : "";
+          const bhytText = d.bhytNote
+            ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${escapeHtml(d.bhytNote)}</div>`
+            : "";
+          if (icdChips || bhytText) {
+            bhytHtml = `<div class="bhyt-box">${icdChips}${bhytText}</div>`;
+          }
+        }
+
+        const sourcesHtml = d.sources
+          ? `<div class="sources-box"><strong>Nguồn:</strong> ${escapeHtml(d.sources)}</div>`
+          : "";
+
+        const actionsBar = canEdit
           ? `<div class="card-actions">
               <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
               <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
@@ -932,18 +1448,17 @@
                 <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
                 ${d.brandNames ? `<div class="drug-sub">${escapeHtml(d.brandNames)}</div>` : ""}
               </div>
-              ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
+              <div class="tag-row">
+                ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
+                ${d.noRenalAdjust ? `<span class="tag tag-norenal">Không chỉnh liều thận</span>` : `<span class="tag tag-metric">${escapeHtml(metric)}</span>`}
+              </div>
             </div>
-            <div class="kv">
-              <span class="kv-label">Liều dùng:</span>
-              <span>${escapeHtml(d.dosing || "—")}</span>
-              <span class="kv-label">Hiệu chỉnh thận:</span>
-              <span>${escapeHtml(d.renalAdjust || "—")}</span>
-              <span class="kv-label">BHYT / Lưu ý:</span>
-              <span>${escapeHtml(d.bhytNotes || "—")}</span>
-            </div>
-            ${renalBlock}
-            ${actionsBlock}
+            ${indicationHtml}
+            ${renalSectionHtml}
+            ${warnHtml}
+            ${bhytHtml}
+            ${sourcesHtml}
+            ${actionsBar}
           </article>
         `;
       }).join("");
@@ -958,6 +1473,49 @@
       }
     }
 
+    function renderTierEditor() {
+      const noRenal = $("noRenalAdjustChk").checked;
+      $("renalTiersSection").classList.toggle("hidden", noRenal);
+      const list = $("tierEditorList");
+      if (!modalTiers.length) {
+        list.innerHTML = `<div class="meta-info">Chưa có mức chỉnh liều nào. Bấm "+ Thêm mức lọc" để thêm ngưỡng riêng cho thuốc này.</div>`;
+        return;
+      }
+      list.innerHTML = modalTiers.map((t, idx) => `
+        <div class="tier-editor-row" data-tier-idx="${idx}">
+          <div class="tier-editor-top">
+            <input class="input tier-label-inp" placeholder="VD: CrCl 26 – 50 mL/phút" value="${escapeHtml(t.label || "")}" />
+            <input class="input tier-min-inp" type="number" step="any" placeholder="Từ" value="${t.min ?? ""}" title="Ngưỡng dưới (mL/phút)" />
+            <input class="input tier-max-inp" type="number" step="any" placeholder="Đến" value="${t.max ?? ""}" title="Ngưỡng trên (mL/phút)" />
+            <label style="font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap;">
+              <input type="checkbox" class="tier-hd-chk" ${t.isDialysis ? "checked" : ""} /> HD/Lọc máu
+            </label>
+            <button type="button" class="btn btn-sm btn-danger tier-del-btn">Xóa</button>
+          </div>
+          <textarea class="input tier-dose-inp" rows="2" placeholder="Liều dùng ở mức lọc này">${escapeHtml(t.dose || "")}</textarea>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".tier-editor-row").forEach((row) => {
+        const idx = Number(row.dataset.tierIdx);
+        row.querySelector(".tier-label-inp").addEventListener("input", (e) => { modalTiers[idx].label = e.target.value; });
+        row.querySelector(".tier-min-inp").addEventListener("input", (e) => { modalTiers[idx].min = e.target.value === "" ? null : Number(e.target.value); });
+        row.querySelector(".tier-max-inp").addEventListener("input", (e) => { modalTiers[idx].max = e.target.value === "" ? null : Number(e.target.value); });
+        row.querySelector(".tier-hd-chk").addEventListener("change", (e) => { modalTiers[idx].isDialysis = e.target.checked; });
+        row.querySelector(".tier-dose-inp").addEventListener("input", (e) => { modalTiers[idx].dose = e.target.value; });
+        row.querySelector(".tier-del-btn").addEventListener("click", () => {
+          modalTiers.splice(idx, 1);
+          renderTierEditor();
+        });
+      });
+    }
+
+    $("noRenalAdjustChk").addEventListener("change", renderTierEditor);
+    $("addTierBtn").addEventListener("click", () => {
+      modalTiers.push({ label: "", min: null, max: null, isDialysis: false, dose: "" });
+      renderTierEditor();
+    });
+
     function openAdd() {
       if (!canEdit) return;
       $("dialogTitle").textContent = "Thêm thuốc mới";
@@ -965,9 +1523,19 @@
       $("activeIngredient").value = "";
       $("brandNames").value = "";
       $("drugGroup").value = "";
-      $("dosing").value = "";
-      $("renalAdjust").value = "";
-      $("bhytNotes").value = "";
+      $("renalMetric").value = "CrCl";
+      $("noRenalAdjustChk").checked = false;
+      $("standardDose").value = "";
+      $("renalNote").value = "";
+      modalTiers = [
+        { label: "CrCl ≥ 30 mL/phút", min: 30, max: null, isDialysis: false, dose: "" },
+        { label: "CrCl < 30 mL/phút", min: 0, max: 29.9, isDialysis: false, dose: "" }
+      ];
+      renderTierEditor();
+      $("warning").value = "";
+      $("icdCodes").value = "";
+      $("bhytNote").value = "";
+      $("sources").value = "";
       $("drugDialog").showModal();
       $("activeIngredient").focus();
     }
@@ -981,9 +1549,16 @@
       $("activeIngredient").value = item.activeIngredient || "";
       $("brandNames").value = item.brandNames || "";
       $("drugGroup").value = item.drugGroup || "";
-      $("dosing").value = item.dosing || "";
-      $("renalAdjust").value = item.renalAdjust || "";
-      $("bhytNotes").value = item.bhytNotes || "";
+      $("renalMetric").value = item.renalMetric || "CrCl";
+      $("noRenalAdjustChk").checked = Boolean(item.noRenalAdjust);
+      $("standardDose").value = item.standardDose || "";
+      $("renalNote").value = item.renalNote || "";
+      modalTiers = (item.renalTiers || []).map((t) => ({ ...t }));
+      renderTierEditor();
+      $("warning").value = item.warning || "";
+      $("icdCodes").value = item.icdCodes || "";
+      $("bhytNote").value = item.bhytNote || "";
+      $("sources").value = item.sources || "";
       $("drugDialog").showModal();
     }
 
@@ -1008,17 +1583,24 @@
       if (!activeIngredient) return;
       const existingId = $("drugId").value;
       const id = existingId || (slugify(activeIngredient) + "-" + Math.random().toString(36).slice(2, 6));
-      const record = {
+      const noRenalAdjust = $("noRenalAdjustChk").checked;
+      const record = normalizeRecord({
         id,
         activeIngredient,
         brandNames: $("brandNames").value.trim(),
         drugGroup: $("drugGroup").value.trim(),
-        dosing: $("dosing").value.trim(),
-        renalAdjust: $("renalAdjust").value.trim(),
-        bhytNotes: $("bhytNotes").value.trim(),
+        renalMetric: $("renalMetric").value,
+        noRenalAdjust,
+        standardDose: $("standardDose").value.trim(),
+        renalNote: $("renalNote").value.trim(),
+        renalTiers: noRenalAdjust ? [] : modalTiers.filter((t) => (t.label || "").trim() || (t.dose || "").trim()),
+        warning: $("warning").value.trim(),
+        icdCodes: $("icdCodes").value.trim(),
+        bhytNote: $("bhytNote").value.trim(),
+        sources: $("sources").value.trim(),
         updatedAt: Date.now(),
         updatedBy: currentUser?.email || ""
-      };
+      }, id);
 
       set(ref(db, "drugs/" + id), record)
         .then(() => {
@@ -1028,6 +1610,7 @@
           saveLocal(drugs);
           render();
           $("drugDialog").close();
+          showToast("Đã lưu và đồng bộ thuốc.");
         })
         .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
     });
@@ -1073,7 +1656,6 @@
       let rawEgfrCr = null;
       let rawEgfrCrCys = null;
 
-      // 1. eGFR CKD-EPI 2021 (Creatinine, race-free)
       if (validAge && validScr) {
         const kappa = sex === "female" ? 0.7 : 0.9;
         const alpha = sex === "female" ? -0.241 : -0.302;
@@ -1094,11 +1676,10 @@
         $("egfrStageBadge").className = "stage-pill hidden";
         $("egfrSub").textContent = (!Number.isNaN(age) && age < 18)
           ? "CKD-EPI 2021 chỉ áp dụng cho người ≥ 18 tuổi."
-          : "Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024 (không phân biệt chủng tộc).";
+          : "Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024.";
         $("applyEgfrBtn").classList.add("hidden");
       }
 
-      // 2. eGFRcr-cys CKD-EPI 2021 (optional Cystatin C)
       const validCys = !Number.isNaN(scys) && scys > 0;
       if (validAge && validScr && validCys) {
         const kappa = sex === "female" ? 0.7 : 0.9;
@@ -1124,7 +1705,6 @@
         $("applyEgfrCysBtn").classList.add("hidden");
       }
 
-      // 2b. eGFR tuyệt đối hiệu chỉnh theo BSA (Mosteller)
       const validWeight = !Number.isNaN(weight) && weight > 0;
       const validHeight = !Number.isNaN(heightCm) && heightCm >= 50;
       const baseEgfr = rawEgfrCrCys !== null ? rawEgfrCrCys : rawEgfrCr;
@@ -1137,14 +1717,13 @@
         $("egfrBsaCard").classList.remove("hidden");
         $("bsaBadge").textContent = `BSA ${bsa.toFixed(2)} m²`;
         $("egfrBsaVal").innerHTML = `${egfrAbs.toFixed(1)} <small>mL/phút</small>`;
-        $("egfrBsaSub").textContent = `Từ ${srcLabel} × (${bsa.toFixed(2)} / 1.73) — dùng khi chỉnh liều thuốc theo KDIGO 2024.`;
+        $("egfrBsaSub").textContent = `Từ ${srcLabel} × (${bsa.toFixed(2)} / 1.73).`;
         $("applyEgfrBsaBtn").classList.remove("hidden");
       } else {
         $("egfrBsaCard").classList.add("hidden");
         $("applyEgfrBsaBtn").classList.add("hidden");
       }
 
-      // 3. CrCl Cockcroft-Gault
       if (validAge && validScr && validWeight) {
         const sexMul = sex === "female" ? 0.85 : 1.0;
         const crclActual = ((140 - age) * weight) / (72 * scrMg) * sexMul;
@@ -1160,7 +1739,7 @@
             const adjBw = ibw + 0.4 * (weight - ibw);
             const crclAdj = ((140 - age) * adjBw) / (72 * scrMg) * sexMul;
             displayCrcl = crclAdj;
-            note = `BMI ${bmi.toFixed(1)} (≥30): ưu tiên CrCl theo AdjBW (${adjBw.toFixed(1)} kg). Thực tế: ${crclActual.toFixed(1)} mL/phút.`;
+            note = `BMI ${bmi.toFixed(1)} (≥30): ưu tiên CrCl theo AdjBW (${adjBw.toFixed(1)} kg).`;
           } else if (ibw > 0) {
             note = `BMI ${bmi.toFixed(1)} • IBW ${ibw.toFixed(1)} kg • Theo cân nặng thực (${weight} kg).`;
           }
@@ -1183,31 +1762,16 @@
     });
 
     $("applyEgfrBtn").addEventListener("click", () => {
-      if (lastCalcEgfr !== null) {
-        $("gfrInput").value = lastCalcEgfr;
-        render();
-      }
+      if (lastCalcEgfr !== null) { $("gfrInput").value = lastCalcEgfr; render(); }
     });
-
     $("applyEgfrCysBtn").addEventListener("click", () => {
-      if (lastCalcEgfrCys !== null) {
-        $("gfrInput").value = lastCalcEgfrCys;
-        render();
-      }
+      if (lastCalcEgfrCys !== null) { $("gfrInput").value = lastCalcEgfrCys; render(); }
     });
-
     $("applyEgfrBsaBtn").addEventListener("click", () => {
-      if (lastCalcEgfrBsa !== null) {
-        $("gfrInput").value = lastCalcEgfrBsa;
-        render();
-      }
+      if (lastCalcEgfrBsa !== null) { $("gfrInput").value = lastCalcEgfrBsa; render(); }
     });
-
     $("applyCrclBtn").addEventListener("click", () => {
-      if (lastCalcCrcl !== null) {
-        $("gfrInput").value = lastCalcCrcl;
-        render();
-      }
+      if (lastCalcCrcl !== null) { $("gfrInput").value = lastCalcCrcl; render(); }
     });
 
     $("toggleCalcBtn").addEventListener("click", () => {
@@ -1248,51 +1812,89 @@
       URL.revokeObjectURL(a.href);
     });
 
-    $("restoreDefaultBtn").addEventListener("click", async () => {
-      if (!canEdit) return;
-      if (!(await askConfirm("Khôi phục danh sách thuốc mẫu mặc định?"))) return;
-      const obj = Object.fromEntries(DEFAULT_DRUGS.map((d) => [d.id, d]));
-      set(ref(db, "drugs"), obj)
-        .then(() => {
-          drugs = [...DEFAULT_DRUGS];
-          $("jsonArea").value = JSON.stringify(drugs, null, 2);
-          saveLocal(drugs);
-          render();
-        })
-        .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
+    $("pickJsonFileBtn").addEventListener("click", () => {
+      $("jsonFileInput").value = "";
+      $("jsonFileInput").click();
     });
 
-    $("importJsonBtn").addEventListener("click", () => {
-      if (!canEdit) return;
+    $("jsonFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
       try {
-        const parsed = JSON.parse($("jsonArea").value);
-        if (!Array.isArray(parsed)) throw new Error("JSON phải là một mảng (Array) các thuốc.");
-        const normalized = parsed.map((item, i) => ({
-          id: item.id || (slugify(item.activeIngredient || "thuoc") + "-" + i),
-          activeIngredient: String(item.activeIngredient || "").trim(),
-          brandNames: String(item.brandNames || "").trim(),
-          drugGroup: String(item.drugGroup || "").trim(),
-          dosing: String(item.dosing || "").trim(),
-          renalAdjust: String(item.renalAdjust || "").trim(),
-          bhytNotes: String(item.bhytNotes || "").trim(),
-          updatedAt: Date.now(),
-          updatedBy: currentUser?.email || ""
-        })).filter((d) => d.activeIngredient);
+        const text = await file.text();
+        $("jsonArea").value = text;
+        showToast(`Đã đọc tệp "${file.name}". Bấm "Nạp & Gộp thêm" hoặc "Ghi đè toàn bộ" để áp dụng.`);
+      } catch (err) {
+        showToast("Không đọc được tệp JSON: " + (err.message || err), true);
+      }
+    });
 
-        const obj = Object.fromEntries(normalized.map((d) => [d.id, d]));
+    function parseJsonInput() {
+      const parsed = JSON.parse($("jsonArea").value);
+      if (!Array.isArray(parsed)) throw new Error("JSON phải là một mảng (Array) các thuốc.");
+      const normalized = parsed
+        .map((item, i) => normalizeRecord(item, slugify(item.activeIngredient || item.name || "thuoc") + "-" + i))
+        .filter((d) => d.activeIngredient);
+      if (!normalized.length) throw new Error("Không tìm thấy thuốc hợp lệ trong JSON.");
+      return normalized;
+    }
+
+    function commitDrugList(nextList, successMsg) {
+      if (canEdit) {
+        const obj = Object.fromEntries(nextList.map((d) => [d.id, d]));
         set(ref(db, "drugs"), obj)
           .then(() => {
-            drugs = normalized;
+            drugs = nextList;
             saveLocal(drugs);
             render();
             $("ioDialog").close();
+            showToast(successMsg + " (đã đồng bộ Firebase)");
           })
-          .catch((err) => showToast("Không có quyền ghi lên Firebase: " + (err.message || err.code), true));
+          .catch((err) => {
+            drugs = nextList;
+            saveLocal(drugs);
+            render();
+            $("ioDialog").close();
+            showToast(successMsg + " (lưu trên máy; lỗi Firebase: " + (err.message || err.code) + ")", true);
+          });
+      } else {
+        drugs = nextList;
+        saveLocal(drugs);
+        render();
+        $("ioDialog").close();
+        showToast(successMsg + " (đã lưu trên máy — đăng nhập Google để đồng bộ Firebase)");
+      }
+    }
+
+    $("restoreDefaultBtn").addEventListener("click", async () => {
+      if (!(await askConfirm("Khôi phục danh sách 10 thuốc chuẩn hóa Đợt 1?"))) return;
+      const normalizedDefaults = DEFAULT_DRUGS.map((d) => normalizeRecord(d, d.id));
+      commitDrugList(normalizedDefaults, "Đã khôi phục 10 thuốc Đợt 1");
+    });
+
+    $("mergeJsonBtn").addEventListener("click", () => {
+      try {
+        const incoming = parseJsonInput();
+        const map = new Map(drugs.map((d) => [d.id, d]));
+        incoming.forEach((d) => map.set(d.id, d));
+        const merged = Array.from(map.values());
+        commitDrugList(merged, `Đã nạp & gộp ${incoming.length} thuốc (tổng ${merged.length} thuốc)`);
       } catch (err) {
         showToast("Lỗi JSON: " + err.message, true);
       }
     });
 
+    $("importJsonBtn").addEventListener("click", async () => {
+      try {
+        const normalized = parseJsonInput();
+        if (!(await askConfirm(`Ghi đè toàn bộ danh sách hiện tại (${drugs.length} thuốc) bằng ${normalized.length} thuốc mới?`))) return;
+        commitDrugList(normalized, `Đã ghi đè toàn bộ bằng ${normalized.length} thuốc`);
+      } catch (err) {
+        showToast("Lỗi JSON: " + err.message, true);
+      }
+    });
+
+    applyToggleButtonsUI();
     applyAuthUI();
 
     if ("serviceWorker" in navigator) {
