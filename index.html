@@ -909,14 +909,15 @@
     </div>
     <div class="modal-body">
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn btn-primary btn-sm" id="pickJsonFileBtn">Chọn tệp .json từ máy</button>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+        <button type="button" class="btn btn-primary btn-sm" id="pickJsonFileBtn">Chọn tệp .json từ máy (1 hoặc nhiều tệp)</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" multiple class="hidden" />
         <button type="button" class="btn btn-sm" id="exportJsonBtn">Tải xuống JSON</button>
         <button type="button" class="btn btn-sm" id="restoreDefaultBtn">Khôi phục dữ liệu Đợt 1</button>
         <button type="button" class="btn btn-sm" id="clearCacheReloadBtn" title="Xóa cache cũ trên điện thoại và tải lại bản mới nhất">Làm mới app (Xóa cache)</button>
       </div>
+      <div id="jsonFilesInfo" class="meta-info hidden"></div>
       <div class="form-row">
-        <label for="jsonArea" id="jsonAreaLabel">Dữ liệu JSON (chọn tệp .json từ máy hoặc dán JSON vào đây)</label>
+        <label for="jsonArea" id="jsonAreaLabel">Dữ liệu JSON (chọn 1 hoặc nhiều tệp .json từ máy hoặc dán JSON vào đây)</label>
         <textarea id="jsonArea" class="input" rows="10"></textarea>
       </div>
     </div>
@@ -1880,6 +1881,8 @@
 
     $("moreBtn").addEventListener("click", () => {
       $("jsonArea").value = JSON.stringify(drugs, null, 2);
+      $("jsonFilesInfo").classList.add("hidden");
+      $("jsonFilesInfo").textContent = "";
       $("ioDialog").showModal();
     });
     $("closeIoBtn").addEventListener("click", () => $("ioDialog").close());
@@ -1900,12 +1903,41 @@
     });
 
     $("jsonFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
       try {
-        const text = await file.text();
-        $("jsonArea").value = text;
-        showToast(`Đã đọc tệp "${file.name}". Bấm "Nạp & Gộp thêm" hoặc "Ghi đè toàn bộ" để áp dụng.`);
+        const combined = [];
+        const loadedNames = [];
+        for (const file of files) {
+          const text = await file.text();
+          let parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error(`Tệp "${file.name}" không đúng định dạng JSON (${parseErr.message}).`);
+          }
+          if (Array.isArray(parsed)) {
+            combined.push(...parsed);
+          } else if (parsed && typeof parsed === "object") {
+            if (parsed.activeIngredient || parsed.name) {
+              combined.push(parsed);
+            } else {
+              const values = Object.values(parsed).filter((v) => v && typeof v === "object");
+              if (!values.length) {
+                throw new Error(`Tệp "${file.name}" phải là mảng (Array) các thuốc.`);
+              }
+              combined.push(...values);
+            }
+          } else {
+            throw new Error(`Tệp "${file.name}" phải là mảng (Array) các thuốc.`);
+          }
+          loadedNames.push(file.name);
+        }
+        $("jsonArea").value = JSON.stringify(combined, null, 2);
+        const infoEl = $("jsonFilesInfo");
+        infoEl.textContent = `Đã chọn ${loadedNames.length} tệp (${loadedNames.join(", ")}) — tổng ${combined.length} mục.`;
+        infoEl.classList.remove("hidden");
+        showToast(`Đã đọc ${loadedNames.length} tệp (${combined.length} mục). Bấm "Nạp & Gộp thêm" hoặc "Ghi đè toàn bộ" để áp dụng.`);
       } catch (err) {
         showToast("Không đọc được tệp JSON: " + (err.message || err), true);
       }
