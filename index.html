@@ -391,9 +391,22 @@
     }
     .card-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+    }
+    .card-top > div:first-child {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    @media (max-width: 600px) {
+      .card-top > div:first-child {
+        flex-basis: 100%;
+      }
+      .card-top .tag-row {
+        justify-content: flex-start;
+      }
     }
     .drug-name {
       margin: 0;
@@ -412,7 +425,8 @@
       flex-wrap: wrap;
       gap: 4px;
       justify-content: flex-end;
-      flex-shrink: 0;
+      flex: 0 1 auto;
+      max-width: 100%;
     }
     .tag {
       font-size: 11.5px;
@@ -1389,6 +1403,10 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatRichText(str = "") {
+      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
     function slugify(str = "") {
       return str
         .normalize("NFD")
@@ -1446,7 +1464,7 @@
         const indicationHtml = d.standardDose ? `
           <div class="indication-box">
             <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
-            <div class="dose-tier-val">${escapeHtml(d.standardDose)}</div>
+            <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
           </div>
         ` : "";
 
@@ -1455,7 +1473,7 @@
           renalSectionHtml = `
             <div class="no-renal-box">
               <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
-              ${d.renalNote ? `<div>${escapeHtml(d.renalNote)}</div>` : ""}
+              ${d.renalNote ? `<div>${formatRichText(d.renalNote)}</div>` : ""}
             </div>
           `;
         } else {
@@ -1464,20 +1482,20 @@
             return `
               <div class="dose-tier ${isMatch ? "active-tier" : ""} ${t.isDialysis ? "dialysis-tier" : ""}">
                 <div class="dose-tier-label">${escapeHtml(t.label)}</div>
-                <div class="dose-tier-val">${escapeHtml(t.dose)}</div>
+                <div class="dose-tier-val">${formatRichText(t.dose)}</div>
               </div>
             `;
           }).join("");
 
           const noteBlock = d.renalNote ? `
-            <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${escapeHtml(d.renalNote)}</div>
+            <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>
           ` : "";
 
           renalSectionHtml = `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
         }
 
         const warnHtml = d.warning
-          ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${escapeHtml(d.warning)}</div>`
+          ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>`
           : "";
 
         let bhytHtml = "";
@@ -1487,7 +1505,7 @@
             ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
             : "";
           const bhytText = d.bhytNote
-            ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${escapeHtml(d.bhytNote)}</div>`
+            ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>`
             : "";
           if (icdChips || bhytText) {
             bhytHtml = `<div class="bhyt-box">${icdChips}${bhytText}</div>`;
@@ -1495,7 +1513,7 @@
         }
 
         const sourcesHtml = d.sources
-          ? `<div class="sources-box"><strong>Nguồn:</strong> ${escapeHtml(d.sources)}</div>`
+          ? `<div class="sources-box"><strong>Nguồn:</strong> ${formatRichText(d.sources)}</div>`
           : "";
 
         const actionsBar = canEdit
