@@ -56,7 +56,28 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 0 1 auto;
+    }
+    .header-search {
+      flex: 1 1 280px;
+      max-width: 540px;
+      min-width: 0;
+    }
+    .header-search .input {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: var(--text);
+      padding: 7px 11px;
+    }
+    .top-actions-bar {
+      background: #115e59;
+      color: #fff;
+      padding: 0 16px 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+    .top-actions-inner {
+      max-width: 1220px;
+      margin: 0 auto;
     }
     .brand-badge {
       width: 34px;
@@ -112,6 +133,9 @@
     .header-action-btn.primary:hover { background: #f0fdfa; }
     @media (max-width: 720px) {
       header { padding: 8px 10px; }
+      .brand { flex-basis: 100%; }
+      .header-search { flex-basis: 100%; max-width: 100%; }
+      .top-actions-bar { padding: 0 10px 8px; }
       .brand small { display: none; }
       .brand h1 { font-size: 14px; }
       .brand-badge { width: 28px; height: 28px; font-size: 12px; }
@@ -684,6 +708,14 @@
           <small>Offline-first PWA • Chuẩn Guideline Quốc tế &amp; Bộ Y tế VN</small>
         </div>
       </div>
+      <div class="header-search">
+        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
+      </div>
+    </div>
+  </header>
+
+  <div class="top-actions-bar">
+    <div class="top-actions-inner">
       <div class="status-bar">
         <span class="pill"><span id="netDot" class="dot"></span><span id="netText">Đang kiểm tra</span></span>
         <span class="pill"><span id="dbDot" class="dot"></span><span id="dbText">Firebase: Đang kết nối</span></span>
@@ -694,14 +726,11 @@
         <button id="logoutBtn" class="auth-btn logout hidden" type="button">Đăng xuất</button>
       </div>
     </div>
-  </header>
+  </div>
 
   <main class="container">
     <div class="toolbar">
-      <div class="search-wrap">
-        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
-      </div>
-      <select id="groupFilter" class="input" style="width: auto; min-width: 175px;">
+      <select id="groupFilter" class="input" style="flex: 1 1 200px; width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
       </select>
       <button id="bhytToggleBtn" class="btn" type="button" title="Ẩn hoặc hiện mã ICD-10 và điều kiện BHYT">Ẩn BHYT &amp; ICD</button>
