@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tra-cuu-thuoc-v10.2';
+const CACHE_NAME = 'tra-cuu-thuoc-v10.3';
 const ASSETS = [
   './',
   './index.html',
