@@ -86,12 +86,9 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       font-size: 12px;
       max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
     }
     .status-bar::-webkit-scrollbar { display: none; }
     .status-bar > * { flex-shrink: 0; white-space: nowrap; }
@@ -375,7 +372,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr));
       gap: 12px;
       align-items: start;
     }
@@ -388,6 +385,10 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .card-top {
       display: flex;
@@ -575,6 +576,9 @@
       border-left: 3px solid #94a3b8;
       padding: 5px 9px;
       border-radius: 0 6px 6px 0;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .card-actions {
       margin-top: auto;
@@ -695,7 +699,7 @@
   <main class="container">
     <div class="toolbar">
       <div class="search-wrap">
-        <input id="searchInput" class="input" type="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
+        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
       </div>
       <select id="groupFilter" class="input" style="width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
@@ -1199,10 +1203,15 @@
       }
 
       const bhytNote = String(item.bhytNote || item.bhytNotes || "").trim();
+      const toText = (v, sep = ", ") =>
+        Array.isArray(v)
+          ? v.map((s) => String(s || "").trim()).filter(Boolean).join(sep)
+          : String(v || "").trim();
+
       return {
         id: item.id || fallbackId || (slugify(name || "thuoc") + "-" + Math.random().toString(36).slice(2, 6)),
         activeIngredient: name,
-        brandNames: String(item.brandNames || "").trim(),
+        brandNames: toText(item.brandNames, "; "),
         drugGroup: group,
         renalMetric: metric,
         noRenalAdjust,
@@ -1210,9 +1219,9 @@
         renalNote,
         renalTiers,
         warning: String(item.warning || "").trim(),
-        icdCodes: String(item.icdCodes || "").trim(),
+        icdCodes: toText(item.icdCodes, ", "),
         bhytNote,
-        sources: String(item.sources || item.source || "").trim(),
+        sources: toText(item.sources || item.source, "\n"),
         updatedAt: item.updatedAt || Date.now(),
         updatedBy: item.updatedBy || ""
       };
@@ -1450,6 +1459,19 @@
         ].join(" ").toLowerCase();
         return hay.includes(q);
       });
+
+      if (q) {
+        const scoreMatch = (d) => {
+          const title = (d.activeIngredient || "").toLowerCase();
+          if (title === q) return 5;
+          if (title.startsWith(q)) return 4;
+          if (title.includes(q)) return 3;
+          const sub = `${d.brandNames || ""} ${d.drugGroup || ""}`.toLowerCase();
+          if (sub.includes(q)) return 2;
+          return 1;
+        };
+        filtered.sort((a, b) => scoreMatch(b) - scoreMatch(a));
+      }
 
       $("countInfo").textContent = `Hiển thị ${filtered.length} / ${drugs.length} thuốc`;
 
@@ -1702,6 +1724,13 @@
     $("closeDialogBtn").addEventListener("click", () => $("drugDialog").close());
     $("cancelDialogBtn").addEventListener("click", () => $("drugDialog").close());
     $("searchInput").addEventListener("input", render);
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        render();
+        $("searchInput").blur();
+      }
+    });
     $("groupFilter").addEventListener("change", render);
     $("gfrInput").addEventListener("input", render);
 
