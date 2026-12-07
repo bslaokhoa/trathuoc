@@ -107,12 +107,22 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
       font-size: 12px;
       max-width: 100%;
     }
     .status-bar::-webkit-scrollbar { display: none; }
     .status-bar > * { flex-shrink: 0; white-space: nowrap; }
+    #userEmail {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      vertical-align: bottom;
+    }
     .header-action-btn {
       padding: 5px 10px;
       border-radius: 999px;
@@ -136,6 +146,10 @@
       .brand { flex-basis: 100%; }
       .header-search { flex-basis: 100%; max-width: 100%; }
       .top-actions-bar { padding: 0 10px 8px; }
+      .status-bar { gap: 5px; font-size: 11px; }
+      .status-bar .pill,
+      .status-bar .header-action-btn,
+      .status-bar .auth-btn { padding: 4px 8px; font-size: 11px; }
       .brand small { display: none; }
       .brand h1 { font-size: 14px; }
       .brand-badge { width: 28px; height: 28px; font-size: 12px; }
@@ -413,6 +427,58 @@
       max-width: 100%;
       overflow-wrap: anywhere;
       word-break: break-word;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 320px;
+    }
+    .card.compact-card {
+      padding: 10px 14px;
+      gap: 0;
+      contain-intrinsic-size: auto 48px;
+      cursor: pointer;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .card.compact-card:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+    .card.compact-card .drug-name {
+      font-size: 14.5px;
+      margin: 0;
+    }
+    .compact-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+    .card.compact-expanded {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+    .card.compact-expanded .card-top {
+      cursor: pointer;
+    }
+    .compact-collapse-btn {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .compact-collapse-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
     }
     .card-top {
       display: flex;
@@ -709,7 +775,7 @@
         </div>
       </div>
       <div class="header-search">
-        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
+        <input id="searchInput" class="input" type="search" lang="en" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, ICD-10 (chỉ gõ tiếng Anh/không dấu)... (Phím /)" autocomplete="off" />
       </div>
     </div>
   </header>
@@ -743,6 +809,7 @@
           <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
           <span class="meta-info">mL/phút (tự động tô sáng đúng ngưỡng riêng của từng thuốc)</span>
           <button id="toggleCalcBtn" class="btn btn-sm" type="button">Tính eGFR / CrCl</button>
+          <button id="compactViewBtn" class="btn btn-sm" type="button" title="Chỉ hiển thị tên thuốc">Xem gọn</button>
         </div>
         <div class="meta-info">
           <span id="countInfo">0 thuốc</span>
@@ -844,6 +911,9 @@
     </div>
 
     <div id="drugList" class="grid"></div>
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="loadMoreBtn" type="button" class="btn">Hiển thị thêm thuốc</button>
+    </div>
   </main>
 
   <dialog id="drugDialog">
@@ -1259,9 +1329,9 @@
     function loadPrefs() {
       try {
         const raw = localStorage.getItem(PREFS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return { hideBhyt: false, compactView: false, ...JSON.parse(raw) };
       } catch (_) {}
-      return { hideBhyt: false };
+      return { hideBhyt: false, compactView: false };
     }
     function savePrefs(p) {
       try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
@@ -1330,10 +1400,22 @@
       const bBtn = $("bhytToggleBtn");
       bBtn.classList.toggle("active", !!uiPrefs.hideBhyt);
       bBtn.textContent = uiPrefs.hideBhyt ? "Đang ẩn BHYT & ICD" : "Ẩn BHYT & ICD";
+
+      const cBtn = $("compactViewBtn");
+      cBtn.classList.toggle("active", !!uiPrefs.compactView);
+      cBtn.textContent = uiPrefs.compactView ? "Đang xem gọn" : "Xem gọn";
     }
 
     $("bhytToggleBtn").addEventListener("click", () => {
       uiPrefs.hideBhyt = !uiPrefs.hideBhyt;
+      savePrefs(uiPrefs);
+      applyToggleButtonsUI();
+      render();
+    });
+
+    $("compactViewBtn").addEventListener("click", () => {
+      uiPrefs.compactView = !uiPrefs.compactView;
+      expandedCompactId = null;
       savePrefs(uiPrefs);
       applyToggleButtonsUI();
       render();
@@ -1423,6 +1505,7 @@
           .filter((d) => d.activeIngredient);
         drugs = arr;
         saveLocal(drugs);
+        renderGroupOptions();
         render();
       } else if (snap.exists() === false && navigator.onLine && canEdit) {
         DEFAULT_DRUGS.forEach((d) => set(ref(db, "drugs/" + d.id), d).catch(() => {}));
@@ -1455,6 +1538,39 @@
         .replace(/^-+|-+$/g, "") || ("drug-" + Date.now());
     }
 
+    function stripDiacritics(str = "") {
+      return String(str)
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D");
+    }
+
+    function sanitizeEnglishSearch(str = "") {
+      return stripDiacritics(str).replace(/[^a-zA-Z0-9\s\-./,+()*]/g, "");
+    }
+
+    const drugSearchCache = new WeakMap();
+    function getSearchIndex(d) {
+      let cached = drugSearchCache.get(d);
+      if (cached) return cached;
+      const tierHay = (d.renalTiers || []).map((t) => `${t.label} ${t.dose}`).join(" ");
+      const raw = [
+        d.activeIngredient, d.brandNames, d.drugGroup,
+        d.standardDose, d.renalNote, tierHay,
+        d.warning, d.icdCodes, d.bhytNote, d.sources
+      ].join(" ").toLowerCase();
+      const title = (d.activeIngredient || "").toLowerCase();
+      const sub = `${d.brandNames || ""} ${d.drugGroup || ""}`.toLowerCase();
+      cached = {
+        titleAscii: stripDiacritics(title),
+        subAscii: stripDiacritics(sub),
+        fullAscii: stripDiacritics(raw)
+      };
+      drugSearchCache.set(d, cached);
+      return cached;
+    }
+
     function renderGroupOptions() {
       const groups = [...new Set(drugs.map((d) => (d.drugGroup || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
       const cur = $("groupFilter").value;
@@ -1470,9 +1586,134 @@
       return geMin && leMax;
     }
 
+    const PAGE_SIZE = 30;
+    let currentFiltered = [];
+    let renderedCount = 0;
+    let currentHasGfr = false;
+    let currentGfrVal = NaN;
+    let expandedCompactId = null;
+
+    function buildDrugCardHtml(d, hasGfr, gfrVal) {
+      const isCompact = !!uiPrefs.compactView;
+      const isExpanded = isCompact && d.id === expandedCompactId;
+      if (isCompact && !isExpanded) {
+        return `
+          <article class="card compact-card" data-compact-id="${escapeHtml(d.id)}" role="button" tabindex="0" aria-expanded="false">
+            <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
+            <span class="compact-chevron" aria-hidden="true">▾</span>
+          </article>
+        `;
+      }
+      const metric = d.renalMetric || "CrCl";
+      const tiers = d.renalTiers || [];
+
+      const indicationHtml = d.standardDose ? `
+        <div class="indication-box">
+          <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
+          <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
+        </div>
+      ` : "";
+
+      let renalSectionHtml = "";
+      if (d.noRenalAdjust) {
+        renalSectionHtml = `
+          <div class="no-renal-box">
+            <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
+            ${d.renalNote ? `<div>${formatRichText(d.renalNote)}</div>` : ""}
+          </div>
+        `;
+      } else {
+        const tierBlocks = tiers.map((t) => {
+          const isMatch = hasGfr && tierMatchesGfr(t, gfrVal);
+          return `
+            <div class="dose-tier ${isMatch ? "active-tier" : ""} ${t.isDialysis ? "dialysis-tier" : ""}">
+              <div class="dose-tier-label">${escapeHtml(t.label)}</div>
+              <div class="dose-tier-val">${formatRichText(t.dose)}</div>
+            </div>
+          `;
+        }).join("");
+
+        const noteBlock = d.renalNote ? `
+          <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>
+        ` : "";
+
+        renalSectionHtml = `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
+      }
+
+      const warnHtml = d.warning
+        ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>`
+        : "";
+
+      let bhytHtml = "";
+      if (!uiPrefs.hideBhyt) {
+        const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
+        const icdChips = icds.length
+          ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
+          : "";
+        const bhytText = d.bhytNote
+          ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>`
+          : "";
+        if (icdChips || bhytText) {
+          bhytHtml = `<div class="bhyt-box">${icdChips}${bhytText}</div>`;
+        }
+      }
+
+      const sourcesHtml = d.sources
+        ? `<div class="sources-box"><strong>Nguồn:</strong> ${formatRichText(d.sources)}</div>`
+        : "";
+
+      const actionsBar = canEdit
+        ? `<div class="card-actions">
+            <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
+            <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
+          </div>`
+        : "";
+
+      return `
+        <article class="card ${isExpanded ? "compact-expanded" : ""}" ${isExpanded ? `data-compact-id="${escapeHtml(d.id)}"` : ""}>
+          <div class="card-top">
+            <div>
+              <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
+              ${d.brandNames ? `<div class="drug-sub">${escapeHtml(d.brandNames)}</div>` : ""}
+            </div>
+            <div class="tag-row">
+              ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
+              ${d.noRenalAdjust ? `<span class="tag tag-norenal">Không chỉnh liều thận</span>` : `<span class="tag tag-metric">${escapeHtml(metric)}</span>`}
+              ${isExpanded ? `<button type="button" class="compact-collapse-btn" data-collapse-compact="${escapeHtml(d.id)}">Thu gọn ▴</button>` : ""}
+            </div>
+          </div>
+          ${indicationHtml}
+          ${renalSectionHtml}
+          ${warnHtml}
+          ${bhytHtml}
+          ${sourcesHtml}
+          ${actionsBar}
+        </article>
+      `;
+    }
+
+    function appendMoreCards() {
+      if (renderedCount >= currentFiltered.length) {
+        $("loadMoreWrap").classList.add("hidden");
+        return;
+      }
+      const batchSize = uiPrefs.compactView ? PAGE_SIZE * 2 : PAGE_SIZE;
+      const nextSlice = currentFiltered.slice(renderedCount, renderedCount + batchSize);
+      const html = nextSlice.map((d) => buildDrugCardHtml(d, currentHasGfr, currentGfrVal)).join("");
+      $("drugList").insertAdjacentHTML("beforeend", html);
+      renderedCount += nextSlice.length;
+
+      const remaining = currentFiltered.length - renderedCount;
+      if (remaining > 0) {
+        $("loadMoreBtn").textContent = `Hiển thị thêm (${remaining} thuốc còn lại)`;
+        $("loadMoreWrap").classList.remove("hidden");
+      } else {
+        $("loadMoreWrap").classList.add("hidden");
+      }
+    }
+
     function render() {
-      renderGroupOptions();
-      const q = $("searchInput").value.trim().toLowerCase();
+      const q = sanitizeEnglishSearch($("searchInput").value).trim().toLowerCase();
       const grp = $("groupFilter").value;
       const gfrVal = parseFloat($("gfrInput").value);
       const hasGfr = !Number.isNaN(gfrVal) && gfrVal >= 0;
@@ -1480,131 +1721,116 @@
       const filtered = drugs.filter((d) => {
         if (grp && (d.drugGroup || "").trim() !== grp) return false;
         if (!q) return true;
-        const tierHay = (d.renalTiers || []).map((t) => `${t.label} ${t.dose}`).join(" ");
-        const hay = [
-          d.activeIngredient, d.brandNames, d.drugGroup,
-          d.standardDose, d.renalNote, tierHay,
-          d.warning, d.icdCodes, d.bhytNote, d.sources
-        ].join(" ").toLowerCase();
-        return hay.includes(q);
+        return getSearchIndex(d).fullAscii.includes(q);
       });
 
       if (q) {
         const scoreMatch = (d) => {
-          const title = (d.activeIngredient || "").toLowerCase();
-          if (title === q) return 5;
-          if (title.startsWith(q)) return 4;
-          if (title.includes(q)) return 3;
-          const sub = `${d.brandNames || ""} ${d.drugGroup || ""}`.toLowerCase();
-          if (sub.includes(q)) return 2;
+          const idx = getSearchIndex(d);
+          if (idx.titleAscii === q) return 5;
+          if (idx.titleAscii.startsWith(q)) return 4;
+          if (idx.titleAscii.includes(q)) return 3;
+          if (idx.subAscii.includes(q)) return 2;
           return 1;
         };
         filtered.sort((a, b) => scoreMatch(b) - scoreMatch(a));
       }
 
+      currentFiltered = filtered;
+      renderedCount = 0;
+      currentHasGfr = hasGfr;
+      currentGfrVal = gfrVal;
+
       $("countInfo").textContent = `Hiển thị ${filtered.length} / ${drugs.length} thuốc`;
 
       if (!filtered.length) {
         $("drugList").innerHTML = `<div class="empty">Không tìm thấy thuốc phù hợp.${canEdit ? " Bấm <strong>+ Thêm thuốc</strong> để bổ sung." : ""}</div>`;
+        $("loadMoreWrap").classList.add("hidden");
         return;
       }
 
-      $("drugList").innerHTML = filtered.map((d) => {
-        const metric = d.renalMetric || "CrCl";
-        const tiers = d.renalTiers || [];
+      $("drugList").innerHTML = "";
+      appendMoreCards();
+    }
 
-        const indicationHtml = d.standardDose ? `
-          <div class="indication-box">
-            <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
-            <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
-          </div>
-        ` : "";
-
-        let renalSectionHtml = "";
-        if (d.noRenalAdjust) {
-          renalSectionHtml = `
-            <div class="no-renal-box">
-              <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
-              ${d.renalNote ? `<div>${formatRichText(d.renalNote)}</div>` : ""}
-            </div>
-          `;
-        } else {
-          const tierBlocks = tiers.map((t) => {
-            const isMatch = hasGfr && tierMatchesGfr(t, gfrVal);
-            return `
-              <div class="dose-tier ${isMatch ? "active-tier" : ""} ${t.isDialysis ? "dialysis-tier" : ""}">
-                <div class="dose-tier-label">${escapeHtml(t.label)}</div>
-                <div class="dose-tier-val">${formatRichText(t.dose)}</div>
-              </div>
-            `;
-          }).join("");
-
-          const noteBlock = d.renalNote ? `
-            <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>
-          ` : "";
-
-          renalSectionHtml = `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
-        }
-
-        const warnHtml = d.warning
-          ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>`
-          : "";
-
-        let bhytHtml = "";
-        if (!uiPrefs.hideBhyt) {
-          const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
-          const icdChips = icds.length
-            ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
-            : "";
-          const bhytText = d.bhytNote
-            ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>`
-            : "";
-          if (icdChips || bhytText) {
-            bhytHtml = `<div class="bhyt-box">${icdChips}${bhytText}</div>`;
-          }
-        }
-
-        const sourcesHtml = d.sources
-          ? `<div class="sources-box"><strong>Nguồn:</strong> ${formatRichText(d.sources)}</div>`
-          : "";
-
-        const actionsBar = canEdit
-          ? `<div class="card-actions">
-              <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
-              <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
-            </div>`
-          : "";
-
-        return `
-          <article class="card">
-            <div class="card-top">
-              <div>
-                <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
-                ${d.brandNames ? `<div class="drug-sub">${escapeHtml(d.brandNames)}</div>` : ""}
-              </div>
-              <div class="tag-row">
-                ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
-                ${d.noRenalAdjust ? `<span class="tag tag-norenal">Không chỉnh liều thận</span>` : `<span class="tag tag-metric">${escapeHtml(metric)}</span>`}
-              </div>
-            </div>
-            ${indicationHtml}
-            ${renalSectionHtml}
-            ${warnHtml}
-            ${bhytHtml}
-            ${sourcesHtml}
-            ${actionsBar}
-          </article>
-        `;
-      }).join("");
-
-      if (canEdit) {
-        $("drugList").querySelectorAll("[data-edit]").forEach((btn) => {
-          btn.addEventListener("click", () => openEdit(btn.dataset.edit));
-        });
-        $("drugList").querySelectorAll("[data-del]").forEach((btn) => {
-          btn.addEventListener("click", () => deleteDrug(btn.dataset.del));
-        });
+    function toggleCompactCard(targetId, allowCollapseSame = true) {
+      if (!uiPrefs.compactView || !targetId) return;
+      const prevId = expandedCompactId;
+      if (prevId === targetId) {
+        if (!allowCollapseSame) return;
+        expandedCompactId = null;
+      } else {
+        expandedCompactId = targetId;
       }
+
+      if (prevId) {
+        const prevEl = $("drugList").querySelector(`.card.compact-expanded[data-compact-id="${CSS.escape(prevId)}"]`);
+        const prevDrug = currentFiltered.find((d) => d.id === prevId) || drugs.find((d) => d.id === prevId);
+        if (prevEl && prevDrug) {
+          prevEl.outerHTML = buildDrugCardHtml(prevDrug, currentHasGfr, currentGfrVal);
+        }
+      }
+
+      if (expandedCompactId) {
+        const nextEl = $("drugList").querySelector(`.card[data-compact-id="${CSS.escape(expandedCompactId)}"]`);
+        const nextDrug = currentFiltered.find((d) => d.id === expandedCompactId) || drugs.find((d) => d.id === expandedCompactId);
+        if (nextEl && nextDrug) {
+          nextEl.outerHTML = buildDrugCardHtml(nextDrug, currentHasGfr, currentGfrVal);
+          const updatedEl = $("drugList").querySelector(`.card.compact-expanded[data-compact-id="${CSS.escape(expandedCompactId)}"]`);
+          if (updatedEl) updatedEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    $("drugList").addEventListener("click", (e) => {
+      if (canEdit) {
+        const editBtn = e.target.closest("[data-edit]");
+        if (editBtn) {
+          openEdit(editBtn.dataset.edit);
+          return;
+        }
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          deleteDrug(delBtn.dataset.del);
+          return;
+        }
+      }
+
+      if (!uiPrefs.compactView) return;
+      const collapseBtn = e.target.closest("[data-collapse-compact]");
+      if (collapseBtn) {
+        toggleCompactCard(collapseBtn.dataset.collapseCompact, true);
+        return;
+      }
+      const cardEl = e.target.closest("[data-compact-id]");
+      if (!cardEl) return;
+      const id = cardEl.dataset.compactId;
+      if (id === expandedCompactId) {
+        if (e.target.closest(".card-top")) {
+          toggleCompactCard(id, true);
+        }
+      } else {
+        toggleCompactCard(id, false);
+      }
+    });
+
+    $("drugList").addEventListener("keydown", (e) => {
+      if (!uiPrefs.compactView) return;
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const cardEl = e.target.closest(".compact-card[data-compact-id]");
+      if (!cardEl) return;
+      e.preventDefault();
+      toggleCompactCard(cardEl.dataset.compactId, true);
+    });
+
+    $("loadMoreBtn").addEventListener("click", appendMoreCards);
+    if ("IntersectionObserver" in window) {
+      const loadMoreObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          appendMoreCards();
+        }
+      }, { rootMargin: "300px 0px" });
+      loadMoreObserver.observe($("loadMoreWrap"));
     }
 
     function renderTierEditor() {
@@ -1705,6 +1931,7 @@
         .then(() => {
           drugs = drugs.filter((d) => d.id !== id);
           saveLocal(drugs);
+          renderGroupOptions();
           render();
         })
         .catch((err) => showToast("Không có quyền xóa trên Firebase: " + (err.message || err.code), true));
@@ -1742,6 +1969,7 @@
           if (idx >= 0) drugs[idx] = record;
           else drugs.unshift(record);
           saveLocal(drugs);
+          renderGroupOptions();
           render();
           $("drugDialog").close();
           showToast("Đã lưu và đồng bộ thuốc.");
@@ -1752,16 +1980,57 @@
     $("addBtn").addEventListener("click", openAdd);
     $("closeDialogBtn").addEventListener("click", () => $("drugDialog").close());
     $("cancelDialogBtn").addEventListener("click", () => $("drugDialog").close());
-    $("searchInput").addEventListener("input", render);
-    $("searchInput").addEventListener("keydown", (e) => {
+    let searchDebounceTimer = null;
+    let gfrDebounceTimer = null;
+    let isSearchComposing = false;
+    let lastSearchQuery = "";
+    const searchInputEl = $("searchInput");
+
+    function handleSearchInput(immediate = false) {
+      if (isSearchComposing && !immediate) return;
+      const raw = searchInputEl.value;
+      const clean = sanitizeEnglishSearch(raw);
+      if (clean !== raw) {
+        const pos = searchInputEl.selectionStart;
+        const diff = raw.length - clean.length;
+        searchInputEl.value = clean;
+        if (typeof pos === "number") {
+          const nextPos = Math.max(0, pos - Math.max(0, diff));
+          try { searchInputEl.setSelectionRange(nextPos, nextPos); } catch (_) {}
+        }
+      }
+      const nextQ = clean.trim().toLowerCase();
+      if (nextQ === lastSearchQuery && !immediate) return;
+      lastSearchQuery = nextQ;
+      clearTimeout(searchDebounceTimer);
+      if (immediate) {
+        render();
+      } else {
+        searchDebounceTimer = setTimeout(render, 180);
+      }
+    }
+
+    searchInputEl.addEventListener("compositionstart", () => {
+      isSearchComposing = true;
+    });
+    searchInputEl.addEventListener("compositionend", () => {
+      isSearchComposing = false;
+      handleSearchInput(false);
+    });
+    searchInputEl.addEventListener("input", () => handleSearchInput(false));
+    searchInputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        render();
-        $("searchInput").blur();
+        isSearchComposing = false;
+        handleSearchInput(true);
+        searchInputEl.blur();
       }
     });
     $("groupFilter").addEventListener("change", render);
-    $("gfrInput").addEventListener("input", render);
+    $("gfrInput").addEventListener("input", () => {
+      clearTimeout(gfrDebounceTimer);
+      gfrDebounceTimer = setTimeout(render, 150);
+    });
 
     let lastCalcEgfr = null;
     let lastCalcEgfrCys = null;
@@ -2018,6 +2287,7 @@
           .then(() => {
             drugs = nextList;
             saveLocal(drugs);
+            renderGroupOptions();
             render();
             $("ioDialog").close();
             showToast(successMsg + " (đã đồng bộ Firebase)");
@@ -2025,6 +2295,7 @@
           .catch((err) => {
             drugs = nextList;
             saveLocal(drugs);
+            renderGroupOptions();
             render();
             $("ioDialog").close();
             showToast(successMsg + " (lưu trên máy; lỗi Firebase: " + (err.message || err.code) + ")", true);
@@ -2032,6 +2303,7 @@
       } else {
         drugs = nextList;
         saveLocal(drugs);
+        renderGroupOptions();
         render();
         $("ioDialog").close();
         showToast(successMsg + " (đã lưu trên máy — đăng nhập Google để đồng bộ Firebase)");
@@ -2066,6 +2338,7 @@
       }
     });
 
+    renderGroupOptions();
     applyToggleButtonsUI();
     applyAuthUI();
 
