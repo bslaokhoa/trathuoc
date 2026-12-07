@@ -1987,10 +1987,9 @@
     const searchInputEl = $("searchInput");
 
     function handleSearchInput(immediate = false) {
-      if (isSearchComposing && !immediate) return;
       const raw = searchInputEl.value;
       const clean = sanitizeEnglishSearch(raw);
-      if (clean !== raw) {
+      if (clean !== raw && (!isSearchComposing || immediate)) {
         const pos = searchInputEl.selectionStart;
         const diff = raw.length - clean.length;
         searchInputEl.value = clean;
