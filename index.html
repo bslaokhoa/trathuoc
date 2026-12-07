@@ -775,7 +775,7 @@
         </div>
       </div>
       <div class="header-search">
-        <input id="searchInput" class="input" type="search" lang="en" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, ICD-10 (chỉ gõ tiếng Anh/không dấu)... (Phím /)" autocomplete="off" />
+        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
       </div>
     </div>
   </header>
@@ -1546,10 +1546,6 @@
         .replace(/Đ/g, "D");
     }
 
-    function sanitizeEnglishSearch(str = "") {
-      return stripDiacritics(str).replace(/[^a-zA-Z0-9\s\-./,+()*]/g, "");
-    }
-
     const drugSearchCache = new WeakMap();
     function getSearchIndex(d) {
       let cached = drugSearchCache.get(d);
@@ -1563,8 +1559,11 @@
       const title = (d.activeIngredient || "").toLowerCase();
       const sub = `${d.brandNames || ""} ${d.drugGroup || ""}`.toLowerCase();
       cached = {
+        title,
         titleAscii: stripDiacritics(title),
+        sub,
         subAscii: stripDiacritics(sub),
+        full: raw,
         fullAscii: stripDiacritics(raw)
       };
       drugSearchCache.set(d, cached);
@@ -1713,7 +1712,9 @@
     }
 
     function render() {
-      const q = sanitizeEnglishSearch($("searchInput").value).trim().toLowerCase();
+      const q = $("searchInput").value.trim().toLowerCase();
+      const qAscii = stripDiacritics(q);
+      const useAsciiOnly = q === qAscii;
       const grp = $("groupFilter").value;
       const gfrVal = parseFloat($("gfrInput").value);
       const hasGfr = !Number.isNaN(gfrVal) && gfrVal >= 0;
@@ -1721,16 +1722,19 @@
       const filtered = drugs.filter((d) => {
         if (grp && (d.drugGroup || "").trim() !== grp) return false;
         if (!q) return true;
-        return getSearchIndex(d).fullAscii.includes(q);
+        const idx = getSearchIndex(d);
+        return useAsciiOnly ? idx.fullAscii.includes(q) : idx.full.includes(q);
       });
 
       if (q) {
         const scoreMatch = (d) => {
           const idx = getSearchIndex(d);
-          if (idx.titleAscii === q) return 5;
-          if (idx.titleAscii.startsWith(q)) return 4;
-          if (idx.titleAscii.includes(q)) return 3;
-          if (idx.subAscii.includes(q)) return 2;
+          const title = useAsciiOnly ? idx.titleAscii : idx.title;
+          const sub = useAsciiOnly ? idx.subAscii : idx.sub;
+          if (title === q) return 5;
+          if (title.startsWith(q)) return 4;
+          if (title.includes(q)) return 3;
+          if (sub.includes(q)) return 2;
           return 1;
         };
         filtered.sort((a, b) => scoreMatch(b) - scoreMatch(a));
@@ -1982,23 +1986,11 @@
     $("cancelDialogBtn").addEventListener("click", () => $("drugDialog").close());
     let searchDebounceTimer = null;
     let gfrDebounceTimer = null;
-    let isSearchComposing = false;
     let lastSearchQuery = "";
     const searchInputEl = $("searchInput");
 
     function handleSearchInput(immediate = false) {
-      const raw = searchInputEl.value;
-      const clean = sanitizeEnglishSearch(raw);
-      if (clean !== raw && (!isSearchComposing || immediate)) {
-        const pos = searchInputEl.selectionStart;
-        const diff = raw.length - clean.length;
-        searchInputEl.value = clean;
-        if (typeof pos === "number") {
-          const nextPos = Math.max(0, pos - Math.max(0, diff));
-          try { searchInputEl.setSelectionRange(nextPos, nextPos); } catch (_) {}
-        }
-      }
-      const nextQ = clean.trim().toLowerCase();
+      const nextQ = searchInputEl.value.trim().toLowerCase();
       if (nextQ === lastSearchQuery && !immediate) return;
       lastSearchQuery = nextQ;
       clearTimeout(searchDebounceTimer);
@@ -2009,18 +2001,10 @@
       }
     }
 
-    searchInputEl.addEventListener("compositionstart", () => {
-      isSearchComposing = true;
-    });
-    searchInputEl.addEventListener("compositionend", () => {
-      isSearchComposing = false;
-      handleSearchInput(false);
-    });
     searchInputEl.addEventListener("input", () => handleSearchInput(false));
     searchInputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        isSearchComposing = false;
         handleSearchInput(true);
         searchInputEl.blur();
       }
