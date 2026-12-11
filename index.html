@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tra Cứu Thuốc Lâm Sàng — BS Phước</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
@@ -30,8 +30,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
+      -webkit-tap-highlight-color: transparent;
     }
+    a { color: #0369a1; text-decoration: underline; word-break: break-word; }
     header {
       position: sticky;
       top: 0;
@@ -60,19 +62,39 @@
     }
     .header-search {
       flex: 1 1 280px;
-      max-width: 540px;
+      max-width: 560px;
       min-width: 0;
+      position: relative;
     }
     .header-search .input {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       border-color: rgba(255, 255, 255, 0.45);
       color: var(--text);
-      padding: 7px 11px;
+      padding: 9px 36px 9px 12px;
+      font-size: 15px;
     }
+    .clear-inp-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .clear-inp-btn:hover { background: #cbd5e1; }
     .top-actions-bar {
       background: #115e59;
       color: #fff;
-      padding: 0 16px 10px;
+      padding: 6px 16px 9px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
     }
     .top-actions-inner {
@@ -124,7 +146,7 @@
       vertical-align: bottom;
     }
     .header-action-btn {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.4);
       background: rgba(255,255,255,0.16);
@@ -133,6 +155,7 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 32px;
     }
     .header-action-btn:hover { background: rgba(255,255,255,0.28); }
     .header-action-btn.primary {
@@ -145,13 +168,13 @@
       header { padding: 8px 10px; }
       .brand { flex-basis: 100%; }
       .header-search { flex-basis: 100%; max-width: 100%; }
-      .top-actions-bar { padding: 0 10px 8px; }
-      .status-bar { gap: 5px; font-size: 11px; }
+      .top-actions-bar { padding: 5px 10px 8px; }
+      .status-bar { gap: 5px; font-size: 11.5px; }
       .status-bar .pill,
       .status-bar .header-action-btn,
-      .status-bar .auth-btn { padding: 4px 8px; font-size: 11px; }
+      .status-bar .auth-btn { padding: 5px 9px; font-size: 11.5px; min-height: 32px; }
       .brand small { display: none; }
-      .brand h1 { font-size: 14px; }
+      .brand h1 { font-size: 14.5px; }
       .brand-badge { width: 28px; height: 28px; font-size: 12px; }
     }
     .pill {
@@ -171,7 +194,7 @@
     .dot.ok { background: #4ade80; }
     .dot.err { background: #f87171; }
     .auth-btn {
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.45);
       background: #ffffff;
@@ -179,6 +202,7 @@
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+      min-height: 32px;
     }
     .auth-btn:hover { background: #f0fdfa; }
     .auth-btn.logout {
@@ -189,31 +213,63 @@
 
     .container {
       max-width: 1220px;
-      margin: 16px auto;
-      padding: 0 14px 40px;
+      margin: 12px auto;
+      padding: 0 12px 64px;
     }
     .toolbar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 10px 12px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .search-wrap {
-      flex: 1 1 260px;
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      margin-bottom: 10px;
     }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .chip-btn:hover { background: var(--surface-2); }
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .chip-btn.dialysis.active {
+      background: #0369a1;
+      border-color: #0369a1;
+      color: #fff;
+    }
+
     input, select, textarea, button {
       font-family: inherit;
       font-size: 14px;
     }
     .input {
       width: 100%;
-      padding: 8px 11px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface);
@@ -237,6 +293,7 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
+      min-height: 38px;
     }
     .btn:hover { background: var(--surface-2); }
     .btn.active {
@@ -255,15 +312,15 @@
       border-color: #fecaca;
       background: #fef2f2;
     }
-    .btn-sm { padding: 5px 9px; font-size: 12.5px; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 34px; }
     .hidden { display: none !important; }
 
     .renal-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
@@ -277,9 +334,21 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .renal-controls input {
-      width: 96px;
-      padding: 6px 9px;
+    .gfr-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gfr-wrap input {
+      width: 106px;
+      padding: 7px 30px 7px 10px;
+      min-height: 38px;
+    }
+    .gfr-wrap .clear-inp-btn {
+      width: 22px;
+      height: 22px;
+      font-size: 11px;
+      right: 5px;
     }
     .renal-top {
       width: 100%;
@@ -287,7 +356,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .calc-panel {
       width: 100%;
@@ -299,40 +368,19 @@
     }
     .calc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
       align-items: end;
     }
-    .calc-field {
-      display: grid;
-      gap: 4px;
-    }
-    .calc-field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .calc-field .input,
-    .calc-field select {
-      padding: 7px 10px;
-      font-size: 13.5px;
-    }
-    .calc-scr-wrap {
-      display: flex;
-      gap: 4px;
-    }
-    .calc-scr-wrap input {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .calc-scr-wrap select {
-      width: 84px;
-      flex: 0 0 auto;
-      padding: 7px 6px;
-    }
+    .calc-field { display: grid; gap: 4px; }
+    .calc-field label { font-size: 12px; font-weight: 600; color: #334155; }
+    .calc-field .input, .calc-field select { padding: 8px 10px; font-size: 14px; }
+    .calc-scr-wrap { display: flex; gap: 4px; }
+    .calc-scr-wrap input { flex: 1 1 auto; min-width: 0; }
+    .calc-scr-wrap select { width: 88px; flex: 0 0 auto; padding: 8px 6px; }
     .calc-results {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 8px;
     }
     .calc-res-card {
@@ -353,21 +401,9 @@
       font-weight: 700;
       color: #0f766e;
     }
-    .calc-res-val {
-      font-size: 19px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-    .calc-res-val small {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .calc-res-sub {
-      font-size: 12px;
-      color: #475569;
-    }
+    .calc-res-val { font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .calc-res-val small { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .calc-res-sub { font-size: 12px; color: #475569; }
     .stage-pill {
       display: inline-block;
       padding: 1px 7px;
@@ -389,30 +425,29 @@
       align-items: center;
       gap: 8px;
     }
-    .meta-info {
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .meta-info { font-size: 12.5px; color: var(--muted); }
     .mode-badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       background: #e2e8f0;
       color: #334155;
-      margin-left: 6px;
+      margin-left: 4px;
     }
-    .mode-badge.edit {
-      background: #dcfce7;
-      color: #166534;
-    }
+    .mode-badge.edit { background: #dcfce7; color: #166534; }
 
+    /* Tablet 720px+ displays 2 columns nicely; Desktop 3 columns */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
       gap: 12px;
       align-items: start;
+    }
+    @media (max-width: 719px) {
+      .grid { grid-template-columns: 1fr; gap: 9px; }
+      .meta-gfr-hint { display: none; }
     }
     .card {
       background: var(--surface);
@@ -428,52 +463,45 @@
       overflow-wrap: anywhere;
       word-break: break-word;
       content-visibility: auto;
-      contain-intrinsic-size: auto 320px;
+      contain-intrinsic-size: auto 300px;
     }
     .card.compact-card {
-      padding: 10px 14px;
-      gap: 0;
-      contain-intrinsic-size: auto 48px;
+      padding: 11px 14px;
+      gap: 6px;
+      contain-intrinsic-size: auto 56px;
       cursor: pointer;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
+      min-height: 52px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .card.compact-card:hover {
       border-color: var(--primary);
       background: #f0fdfa;
     }
+    .compact-main { min-width: 0; flex: 1; }
     .card.compact-card .drug-name {
       font-size: 14.5px;
       margin: 0;
     }
-    .compact-chevron {
+    .compact-sub {
       font-size: 12px;
       color: var(--muted);
-      margin-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .compact-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
     }
-    .card.compact-expanded {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
-    }
-    .card.compact-expanded .card-top {
-      cursor: pointer;
-    }
-    .compact-collapse-btn {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+    .compact-chevron {
+      font-size: 13px;
       color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .compact-collapse-btn:hover {
-      background: #e2e8f0;
-      color: var(--text);
     }
     .load-more-wrap {
       display: flex;
@@ -487,30 +515,13 @@
       align-items: flex-start;
       gap: 8px;
     }
-    .card-top > div:first-child {
-      flex: 1 1 220px;
-      min-width: 0;
-    }
+    .card-top > div:first-child { flex: 1 1 220px; min-width: 0; }
     @media (max-width: 600px) {
-      .card-top > div:first-child {
-        flex-basis: 100%;
-      }
-      .card-top .tag-row {
-        justify-content: flex-start;
-      }
+      .card-top > div:first-child { flex-basis: 100%; }
+      .card-top .tag-row { justify-content: flex-start; }
     }
-    .drug-name {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .drug-sub {
-      font-size: 12.5px;
-      color: var(--primary);
-      font-weight: 600;
-      margin-top: 2px;
-    }
+    .drug-name { margin: 0; font-size: 15.5px; font-weight: 700; color: #0f172a; }
+    .drug-sub { font-size: 12.5px; color: var(--primary); font-weight: 600; margin-top: 2px; }
     .tag-row {
       display: flex;
       flex-wrap: wrap;
@@ -520,190 +531,231 @@
       max-width: 100%;
     }
     .tag {
-      font-size: 11.5px;
+      font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
       background: var(--primary-soft);
       color: var(--primary-hover);
       font-weight: 600;
-      white-space: nowrap;
+      max-width: 100%;
+      white-space: normal;
     }
-    .tag-metric {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-    .tag-norenal {
-      background: #dcfce7;
-      color: #166534;
-    }
+    .tag-metric { background: #e0f2fe; color: #0369a1; white-space: nowrap; }
+    .tag-norenal { background: #dcfce7; color: #166534; white-space: nowrap; }
 
     .indication-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-left: 4px solid var(--primary);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12.8px;
+      padding: 9px 11px;
+      font-size: 13px;
     }
     .indication-title {
       font-size: 11.5px;
       font-weight: 700;
       color: var(--primary-hover);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.02em;
     }
 
-    .dose-tiers {
-      display: grid;
-      gap: 6px;
-    }
+    .dose-tiers { display: grid; gap: 6px; }
     .dose-tier {
       background: var(--surface-2);
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12.8px;
+      padding: 8px 10px;
+      font-size: 13px;
     }
     .dose-tier.active-tier {
       background: #f0fdfa;
       border-color: #0f766e;
-      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
     }
-    .dose-tier.dialysis-tier {
-      background: #f8fafc;
-      border-style: dashed;
+    .dose-tier.active-dialysis {
+      background: #eff6ff;
+      border-color: #0369a1;
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.16);
     }
+    .dose-tier.dialysis-tier { background: #f8fafc; border-style: dashed; }
     .dose-tier-label {
       font-size: 11.5px;
       font-weight: 700;
       color: #0f766e;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
     .dose-tier.active-tier .dose-tier-label::after {
-      content: "Phù hợp GFR đang chọn";
+      content: "Phù hợp GFR";
       font-size: 10.5px;
       background: #0f766e;
       color: #fff;
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 999px;
     }
-    .dose-tier-val {
-      white-space: pre-line;
-      color: #1e293b;
+    .dose-tier.active-dialysis .dose-tier-label::after {
+      content: "Phù hợp lọc máu";
+      font-size: 10.5px;
+      background: #0369a1;
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
     }
+    .dose-tier-val { white-space: pre-line; color: #1e293b; }
     .no-renal-box {
       background: #f0fdf4;
       border: 1px solid #bbf7d0;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12.8px;
+      padding: 9px 11px;
+      font-size: 13px;
       color: #14532d;
       display: grid;
       gap: 4px;
     }
-    .no-renal-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #15803d;
-    }
+    .no-renal-badge { font-size: 11.5px; font-weight: 700; color: #15803d; }
     .note-box {
       background: var(--surface-2);
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 12.5px;
       white-space: pre-line;
       color: #334155;
     }
-
     .warn-box {
       background: #fef2f2;
       border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12.8px;
       white-space: pre-line;
     }
     .bhyt-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-size: 12.5px;
       color: #1e3a8a;
       display: grid;
       gap: 5px;
     }
-    .icd-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
-    }
+    .icd-list { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .icd-chip {
       font-size: 11px;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
       background: #dbeafe;
       color: #1d4ed8;
       border: 1px solid #93c5fd;
     }
-    .bhyt-text {
-      white-space: pre-line;
-      color: #1e293b;
-    }
-    .sources-box {
-      font-size: 11.8px;
+    .bhyt-text { white-space: pre-line; color: #1e293b; }
+
+    .sources-details {
+      font-size: 12px;
       color: #475569;
       background: #f8fafc;
       border-left: 3px solid #94a3b8;
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 0 6px 6px 0;
+    }
+    .sources-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sources-details summary::-webkit-details-marker { display: none; }
+    .sources-details summary::after { content: "▾"; font-size: 12px; color: var(--muted); }
+    .sources-details[open] summary::after { content: "▴"; }
+    .sources-body {
+      margin-top: 6px;
       white-space: pre-line;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
+
     .card-actions {
       margin-top: auto;
       padding-top: 8px;
       border-top: 1px solid #e2e8f0;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
+    .card-actions-right { display: flex; gap: 6px; margin-left: auto; }
 
     dialog {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 0;
-      max-width: 680px;
-      width: calc(100% - 24px);
+      max-width: 720px;
+      width: calc(100% - 20px);
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
-    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+    @media (max-width: 640px) {
+      dialog.sheet-mobile {
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0 0;
+        border-radius: 16px 16px 0 0;
+        max-height: 92vh;
+      }
+    }
     .modal-head {
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-head h2 { margin: 0; font-size: 16px; line-height: 1.3; }
     .modal-body {
-      padding: 16px 18px;
+      padding: 14px 16px;
       display: grid;
       gap: 10px;
-      max-height: 75vh;
+      max-height: 74vh;
       overflow-y: auto;
+    }
+    .detail-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .detail-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 12px;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
     }
     .form-grid-2 {
       display: grid;
@@ -712,7 +764,6 @@
     }
     @media (max-width: 560px) {
       .form-grid-2 { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: 1fr; }
     }
     .form-row { display: grid; gap: 4px; }
     .form-row label { font-size: 12.5px; font-weight: 600; color: #334155; }
@@ -734,11 +785,12 @@
       .tier-editor-top { grid-template-columns: 1fr 1fr; }
     }
     .modal-foot {
-      padding: 12px 18px;
+      padding: 10px 16px;
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: flex-end;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .empty {
       background: var(--surface);
@@ -747,6 +799,7 @@
       padding: 36px 20px;
       text-align: center;
       color: var(--muted);
+      grid-column: 1 / -1;
     }
     .toast {
       position: fixed;
@@ -762,6 +815,24 @@
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     }
     .toast.err { background: #b91c1c; }
+    .back-top-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 50;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
   </style>
 </head>
 <body>
@@ -775,7 +846,8 @@
         </div>
       </div>
       <div class="header-search">
-        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10, nguồn... (Phím /)" autocomplete="off" />
+        <input id="searchInput" class="input" type="search" enterkeyhint="search" placeholder="Tìm hoạt chất, biệt dược, chỉ định, ICD-10... (Phím /)" autocomplete="off" />
+        <button id="clearSearchBtn" class="clear-inp-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
       </div>
     </div>
   </header>
@@ -796,24 +868,35 @@
 
   <main class="container">
     <div class="toolbar">
-      <select id="groupFilter" class="input" style="flex: 1 1 200px; width: auto; min-width: 175px;">
+      <select id="groupFilter" class="input" style="flex: 1 1 220px; width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
       </select>
       <button id="bhytToggleBtn" class="btn" type="button" title="Ẩn hoặc hiện mã ICD-10 và điều kiện BHYT">Ẩn BHYT &amp; ICD</button>
+      <button id="compactViewBtn" class="btn" type="button" title="Hiển thị danh sách gọn, chạm để xem chi tiết 3 tab">Xem gọn</button>
+    </div>
+
+    <div class="quick-chips" id="quickChips">
+      <button type="button" class="chip-btn active" data-qfilter="all">Tất cả</button>
+      <button type="button" class="chip-btn" data-qfilter="renal_adjust">Cần chỉnh liều thận</button>
+      <button type="button" class="chip-btn" data-qfilter="no_renal">Không chỉnh liều thận</button>
+      <button type="button" class="chip-btn dialysis" data-qfilter="dialysis">Đang lọc máu (HD/CRRT)</button>
+      <button type="button" class="chip-btn" data-qfilter="palliative">Giảm đau &amp; Giảm nhẹ</button>
     </div>
 
     <div class="renal-box">
       <div class="renal-top">
         <div class="renal-controls">
-          <strong>Mức lọc cầu thận (CrCl / eGFR):</strong>
-          <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
-          <span class="meta-info">mL/phút (tự động tô sáng đúng ngưỡng riêng của từng thuốc)</span>
+          <strong>CrCl / eGFR:</strong>
+          <div class="gfr-wrap">
+            <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
+            <button id="clearGfrBtn" class="clear-inp-btn hidden" type="button" aria-label="Xóa GFR">✕</button>
+          </div>
+          <span class="meta-info meta-gfr-hint">mL/phút (tự động tô sáng ngưỡng riêng từng thuốc)</span>
           <button id="toggleCalcBtn" class="btn btn-sm" type="button">Tính eGFR / CrCl</button>
-          <button id="compactViewBtn" class="btn btn-sm" type="button" title="Chỉ hiển thị tên thuốc">Xem gọn</button>
         </div>
         <div class="meta-info">
           <span id="countInfo">0 thuốc</span>
-          <span id="modeBadge" class="mode-badge">Chế độ: Chỉ xem</span>
+          <span id="modeBadge" class="mode-badge">Chỉ xem</span>
         </div>
       </div>
 
@@ -862,9 +945,7 @@
             </div>
             <div class="calc-res-val" id="egfrVal">— <small>mL/phút/1.73m²</small></div>
             <div class="calc-res-sub" id="egfrSub">Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024.</div>
-            <div>
-              <button id="applyEgfrBtn" type="button" class="btn btn-sm hidden">Dùng eGFR lọc thuốc</button>
-            </div>
+            <div><button id="applyEgfrBtn" type="button" class="btn btn-sm hidden">Dùng eGFR lọc thuốc</button></div>
           </div>
 
           <div id="egfrCysCard" class="calc-res-card hidden">
@@ -874,9 +955,7 @@
             </div>
             <div class="calc-res-val" id="egfrCysVal">— <small>mL/phút/1.73m²</small></div>
             <div class="calc-res-sub" id="egfrCysSub">Công thức kết hợp Creatinine + Cystatin C (KDIGO 2024).</div>
-            <div>
-              <button id="applyEgfrCysBtn" type="button" class="btn btn-sm hidden">Dùng eGFRcr-cys lọc thuốc</button>
-            </div>
+            <div><button id="applyEgfrCysBtn" type="button" class="btn btn-sm hidden">Dùng eGFRcr-cys lọc thuốc</button></div>
           </div>
 
           <div id="egfrBsaCard" class="calc-res-card hidden">
@@ -886,20 +965,14 @@
             </div>
             <div class="calc-res-val" id="egfrBsaVal">— <small>mL/phút</small></div>
             <div class="calc-res-sub" id="egfrBsaSub">Quy đổi theo diện tích da thực Mosteller (KDIGO 2024).</div>
-            <div>
-              <button id="applyEgfrBsaBtn" type="button" class="btn btn-sm hidden">Dùng eGFR (BSA) lọc thuốc</button>
-            </div>
+            <div><button id="applyEgfrBsaBtn" type="button" class="btn btn-sm hidden">Dùng eGFR (BSA) lọc thuốc</button></div>
           </div>
 
           <div class="calc-res-card">
-            <div class="calc-res-head">
-              <span>CrCl (Cockcroft-Gault)</span>
-            </div>
+            <div class="calc-res-head"><span>CrCl (Cockcroft-Gault)</span></div>
             <div class="calc-res-val" id="crclVal">— <small>mL/phút</small></div>
             <div class="calc-res-sub" id="crclSub">Nhập thêm cân nặng để tính CrCl hiệu chỉnh liều thuốc.</div>
-            <div>
-              <button id="applyCrclBtn" type="button" class="btn btn-sm hidden">Dùng CrCl lọc thuốc</button>
-            </div>
+            <div><button id="applyCrclBtn" type="button" class="btn btn-sm hidden">Dùng CrCl lọc thuốc</button></div>
           </div>
         </div>
 
@@ -915,6 +988,31 @@
       <button id="loadMoreBtn" type="button" class="btn">Hiển thị thêm thuốc</button>
     </div>
   </main>
+
+  <button id="backTopBtn" class="back-top-btn hidden" type="button" aria-label="Lên đầu trang" title="Lên đầu trang">↑</button>
+
+  <!-- Detail 3-tab Sheet/Modal -->
+  <dialog id="detailDialog" class="sheet-mobile">
+    <div class="modal-head">
+      <div style="min-width:0;">
+        <h2 id="detailTitle">Chi tiết thuốc</h2>
+        <div id="detailSub" class="drug-sub"></div>
+      </div>
+      <button type="button" class="btn btn-sm" id="closeDetailBtn">✕</button>
+    </div>
+    <div class="detail-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-dtab="dose">Liều &amp; Thận</button>
+      <button type="button" class="tab-btn" data-dtab="warn">Cảnh báo &amp; Phân loại</button>
+      <button type="button" class="tab-btn" data-dtab="bhyt">BHYT &amp; Nguồn</button>
+    </div>
+    <div id="detailBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sm" id="detailCopyBtn">Sao chép liều</button>
+      <button type="button" class="btn btn-sm hidden" id="detailEditBtn">Sửa</button>
+      <button type="button" class="btn btn-sm btn-danger hidden" id="detailDelBtn">Xóa</button>
+      <button type="button" class="btn btn-sm btn-primary" id="closeDetailBtn2">Đóng</button>
+    </div>
+  </dialog>
 
   <dialog id="drugDialog">
     <form id="drugForm" method="dialog">
@@ -934,12 +1032,13 @@
             <input id="drugGroup" class="input" list="groupSuggestions" placeholder="VD: Kháng sinh" />
             <datalist id="groupSuggestions">
               <option value="Kháng sinh"></option>
-              <option value="Tiêu hóa"></option>
               <option value="Tim mạch - Chống đông"></option>
               <option value="Nội tiết - Chuyển hóa"></option>
-              <option value="Dinh dưỡng"></option>
+              <option value="Tiêu hóa"></option>
               <option value="Hô hấp - Dị ứng"></option>
               <option value="Thần kinh - Giảm đau"></option>
+              <option value="Chăm sóc giảm nhẹ"></option>
+              <option value="Dinh dưỡng"></option>
               <option value="Kháng virus"></option>
               <option value="An thần - Tâm thần"></option>
               <option value="Chống động kinh"></option>
@@ -962,7 +1061,7 @@
         </div>
         <div class="form-row">
           <label for="standardDose">Liều dùng &amp; Cách dùng theo chỉ định quan trọng</label>
-          <textarea id="standardDose" class="input" rows="3" placeholder="VD: Nhiễm khuẩn ổ bụng/tiết niệu: 1 g IV mỗi 8h; Viêm màng não: 2 g IV mỗi 8h; Truyền TM 15-30 phút hoặc truyền kéo dài 3 giờ."></textarea>
+          <textarea id="standardDose" class="input" rows="3" placeholder="VD: Nhiễm khuẩn ổ bụng/tiết niệu: 1 g IV mỗi 8h..."></textarea>
         </div>
         <div class="form-row">
           <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
@@ -979,7 +1078,7 @@
         </div>
         <div class="form-row">
           <label for="renalNote">Ghi chú chỉnh liều thận (tùy chọn)</label>
-          <input id="renalNote" class="input" placeholder="VD: Không cần chỉnh liều theo CrCl; tối đa 2 g/ngày nếu suy gan nặng kèm CrCl < 10" />
+          <input id="renalNote" class="input" placeholder="VD: Không cần chỉnh liều theo CrCl..." />
         </div>
         <div class="form-row">
           <label for="warning">Cảnh báo lâm sàng / Chống chỉ định / Tương tác</label>
@@ -1069,9 +1168,8 @@
     const provider = new GoogleAuthProvider();
     const drugsRef = ref(db, "drugs");
     const LOCAL_KEY = "tra_cuu_thuoc_cache_v4";
-    const PREFS_KEY = "tra_cuu_thuoc_ui_prefs_v2";
+    const PREFS_KEY = "tra_cuu_thuoc_ui_prefs_v3";
 
-    // Dữ liệu chuẩn hóa Đợt 1 — Chi tiết liều theo chỉ định, cách dùng và ngưỡng chỉnh liều thận riêng từng thuốc
     const DEFAULT_DRUGS = [
       {
         id: "amoxicillin_clavulanate",
@@ -1094,67 +1192,6 @@
         sources: "FDA Augmentin Label; Lexicomp / UNMC Renal Antimicrobial Dosing Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT"
       },
       {
-        id: "piperacillin_tazobactam",
-        activeIngredient: "Piperacillin / Tazobactam (Truyền tĩnh mạch IV)",
-        brandNames: "Tazocin, Zosyn (4.5g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn ổ bụng, da - mô mềm, tiết niệu biến chứng: 3.375 g mỗi 6 giờ hoặc 4.5 g mỗi 8 giờ.\n• Viêm phổi bệnh viện (HAP/VAP), sốt giảm bạch cầu trung tính, nghi ngờ Pseudomonas aeruginosa: 4.5 g mỗi 6 giờ.\n• Cách dùng: Truyền tĩnh mạch trong 30 phút; khuyến cáo truyền kéo dài 3–4 giờ (liều nạp 4.5 g trong 30 phút, sau đó duy trì truyền 3–4 giờ) để tối ưu PK/PD (T>MIC).",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl > 40 mL/phút", min: 40.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (4.5 g mỗi 6–8 giờ tùy chỉ định)." },
-          { label: "CrCl 20 – 40 mL/phút", min: 20, max: 40, isDialysis: false, dose: "2.25 g mỗi 6 giờ (viêm phổi bệnh viện / Pseudomonas: 3.375 g mỗi 6 giờ)." },
-          { label: "CrCl < 20 mL/phút", min: 0, max: 19.9, isDialysis: false, dose: "2.25 g mỗi 8 giờ (viêm phổi bệnh viện / Pseudomonas: 2.25 g mỗi 6 giờ)." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "2.25 g mỗi 12 giờ (viêm phổi bệnh viện: 2.25 g mỗi 8 giờ), bổ sung 0.75 g sau mỗi buổi lọc máu." }
-        ],
-        warning: "Phối hợp với Vancomycin làm tăng đáng kể nguy cơ tổn thương thận cấp (AKI) — theo dõi sát Creatinin hàng ngày. Chứa hàm lượng Natri đáng kể (cân nhắc ở bệnh nhân suy tim/tăng huyết áp).",
-        icdCodes: "A41, J15, J18, J69.0, K65, N10, L03",
-        bhytNote: "• Thông tư 20/2022/TT-BYT & QĐ 5631/QĐ-BYT: Kháng sinh phổ rộng chống Pseudomonas — cần biên bản hội chẩn duyệt kháng sinh ưu tiên, phiếu cấy vi khuẩn/kháng sinh đồ hoặc giải trình nhiễm khuẩn nặng/viêm phổi bệnh viện.",
-        sources: "FDA Zosyn Label; Nebraska Medicine ASP Renal Dosing; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT"
-      },
-      {
-        id: "ampicillin_sulbactam",
-        activeIngredient: "Ampicillin / Sulbactam (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
-        brandNames: "Unasyn (1.5g, 3g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn nhẹ – trung bình: 1.5 g (1g/0.5g) mỗi 6 giờ.\n• Viêm phổi hít, nhiễm khuẩn ổ bụng, phụ khoa, da - mô mềm nặng: 3 g (2g/1g) mỗi 6 giờ (tối đa 12 g/ngày theo tổng liều).\n• Nhiễm khuẩn Acinetobacter baumannii đa kháng: Có thể dùng liều cao sulbactam (6–9 g sulbactam/ngày chia 3–4 lần) theo kháng sinh đồ.\n• Cách dùng: Truyền tĩnh mạch trong 15–30 phút (hoặc tiêm TM chậm > 10–15 phút; tiêm bắp sâu).",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl ≥ 30 mL/phút", min: 30, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1.5 – 3 g mỗi 6 – 8 giờ tùy chỉ định)." },
-          { label: "CrCl 15 – 29 mL/phút", min: 15, max: 29.9, isDialysis: false, dose: "1.5 – 3 g mỗi 12 giờ." },
-          { label: "CrCl 5 – 14 mL/phút", min: 0, max: 14.9, isDialysis: false, dose: "1.5 – 3 g mỗi 24 giờ." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "1.5 – 3 g mỗi 24 giờ, dùng liều sau buổi lọc máu vào ngày chạy thận." }
-        ],
-        warning: "Quá mẫn Beta-lactam. Theo dõi chức năng gan và công thức máu khi điều trị kéo dài. Không pha chung với Aminoglycosid trong cùng bơm tiêm/chai truyền (bất hoạt lẫn nhau).",
-        icdCodes: "J15, J18, J69.0, K65, K81, L03, N73",
-        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán dạng tiêm theo phân hạng BV trong điều trị viêm phổi hít, nhiễm khuẩn ổ bụng, phụ khoa, da - mô mềm nặng (cần ghi rõ chẩn đoán nhiễm khuẩn trong hồ sơ).",
-        sources: "FDA Unasyn Label; UNMC Antimicrobial Renal Dosing Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT"
-      },
-      {
-        id: "cefazolin",
-        activeIngredient: "Cefazolin (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
-        brandNames: "Kefzol, Cefazolin (1g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn nhẹ (cầu khuẩn Gram+ nhạy cảm) / Viêm phổi phế cầu: 500 mg mỗi 8–12 giờ. Tiết niệu không biến chứng: 1 g mỗi 12 giờ.\n• Nhiễm khuẩn trung bình – nặng: 1 g mỗi 8 giờ.\n• Nhiễm khuẩn huyết MSSA, viêm nội tâm mạc, viêm tủy xương: 1.5 – 2 g mỗi 6–8 giờ.\n• Dự phòng phẫu thuật: 2 g IV (< 120 kg) hoặc 3 g IV (≥ 120 kg) tiêm trong 30–60 phút trước rạch da; lặp lại 1–2 g mỗi 4 giờ nếu phẫu thuật kéo dài hoặc mất máu > 1500 mL.",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl ≥ 55 mL/phút", min: 55, max: null, isDialysis: false, dose: "Không cần chỉnh liều (dùng liều thường quy theo chỉ định)." },
-          { label: "CrCl 35 – 54 mL/phút", min: 35, max: 54.9, isDialysis: false, dose: "Giữ liều đầy đủ mỗi 8 giờ (hoặc mỗi 12 giờ nếu nhiễm khuẩn nhẹ/trung bình)." },
-          { label: "CrCl 11 – 34 mL/phút", min: 11, max: 34.9, isDialysis: false, dose: "Giảm 50% liều thường dùng, mỗi 12 giờ (0.5 – 1 g mỗi 12 giờ)." },
-          { label: "CrCl ≤ 10 mL/phút", min: 0, max: 10.9, isDialysis: false, dose: "Giảm 50% liều thường dùng, mỗi 18 – 24 giờ (0.5 – 1 g mỗi 24 giờ)." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "0.5 – 1 g sau mỗi buổi lọc máu (hoặc 1 – 2 g sau lọc 3 lần/tuần)." }
-        ],
-        warning: "Không thấm tốt qua hàng rào máu não (không dùng điều trị viêm màng não). Thận trọng ở người có tiền sử phản vệ với Penicillin.",
-        icdCodes: "L03, M86, I33, Z98.8",
-        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán rộng rãi từ tuyến xã/huyện đến TW (+ + + +) cho dự phòng phẫu thuật sạch/sạch-nhiễm, nhiễm khuẩn da - mô mềm, nhiễm khuẩn huyết do MSSA.",
-        sources: "FDA Cefazolin Label (2024); ASHP Surgical Prophylaxis; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 180)"
-      },
-      {
         id: "ceftriaxon",
         activeIngredient: "Ceftriaxon (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
         brandNames: "Rocephin (1g, 2g)",
@@ -1168,67 +1205,6 @@
         icdCodes: "J15, J18, N10, K65, K81, A41, G00",
         bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) cho viêm phổi cộng đồng nhập viện, viêm thận - bể thận, nhiễm khuẩn ổ bụng, viêm màng não.",
         sources: "FDA Rocephin Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 198)"
-      },
-      {
-        id: "ceftazidim",
-        activeIngredient: "Ceftazidim (Tiêm / Truyền tĩnh mạch IV)",
-        brandNames: "Fortum, Fortaz (1g, 2g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn tiết niệu biến chứng: 500 mg mỗi 8–12 giờ (hoặc 1 g mỗi 8–12 giờ).\n• Nhiễm khuẩn hô hấp dưới, da - mô mềm, xương khớp mức độ TB: 1 g mỗi 8 giờ.\n• Viêm phổi bệnh viện, sốt giảm bạch cầu trung tính, nhiễm khuẩn nặng / nghi ngờ Pseudomonas aeruginosa, viêm màng não: 2 g mỗi 8 giờ.\n• Cách dùng: Truyền TM trong 15–30 phút (hoặc truyền kéo dài 3 giờ cho nhiễm khuẩn nặng/Pseudomonas).",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl > 50 mL/phút", min: 50.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1 – 2 g mỗi 8 giờ tùy chỉ định)." },
-          { label: "CrCl 31 – 50 mL/phút", min: 31, max: 50, isDialysis: false, dose: "1 g mỗi 12 giờ (nhiễm khuẩn nặng / Pseudomonas: có thể dùng 1 – 2 g mỗi 12 giờ)." },
-          { label: "CrCl 16 – 30 mL/phút", min: 16, max: 30.9, isDialysis: false, dose: "1 g mỗi 24 giờ." },
-          { label: "CrCl 6 – 15 mL/phút", min: 6, max: 15.9, isDialysis: false, dose: "Liều nạp 1 g, sau đó 500 mg mỗi 24 giờ." },
-          { label: "CrCl ≤ 5 mL/phút", min: 0, max: 5.9, isDialysis: false, dose: "Liều nạp 1 g, sau đó 500 mg mỗi 48 giờ." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Liều nạp 1 g, sau đó 1 g sau mỗi buổi lọc máu." }
-        ],
-        warning: "Tích lũy thuốc ở bệnh nhân suy thận không chỉnh liều có thể gây độc thần kinh (lú lẫn, giật cơ, co giật, trạng thái động kinh không co giật ở người cao tuổi).",
-        icdCodes: "J15, J18, N10, A41, G00",
-        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) cho nhiễm khuẩn nặng, nghi ngờ/xác định Pseudomonas aeruginosa hoặc viêm phổi bệnh viện.",
-        sources: "FDA Fortaz Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 193)"
-      },
-      {
-        id: "cefotaxim",
-        activeIngredient: "Cefotaxim (Tiêm tĩnh mạch IV / Tiêm bắp IM)",
-        brandNames: "Claforan (1g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn trung bình (hô hấp dưới, tiết niệu, da - mô mềm): 1 g mỗi 8–12 giờ.\n• Nhiễm khuẩn nặng / Viêm phúc mạc nhiễm khuẩn nguyên phát (SBP) ở bệnh nhân xơ gan: 2 g mỗi 8 giờ.\n• Nhiễm khuẩn đe dọa tính mạng / Viêm màng não mủ: 2 g mỗi 4–6 giờ (tối đa 12 g/ngày).\n• Cách dùng: Tiêm TM chậm 3–5 phút hoặc truyền TM 20–30 phút (không tiêm TM nhanh < 1 phút vì nguy cơ loạn nhịp).",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl ≥ 20 mL/phút", min: 20, max: null, isDialysis: false, dose: "Không cần chỉnh liều thường quy (CrCl 20–50 có thể giãn cách mỗi 8–12 giờ tùy mức độ nặng)." },
-          { label: "CrCl < 20 mL/phút", min: 0, max: 19.9, isDialysis: false, dose: "Giảm 50% tổng liều ngày (1 – 2 g mỗi 12 giờ, hoặc 1 g mỗi 12–24 giờ)." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "1 – 2 g mỗi 24 giờ, dùng liều sau buổi lọc máu vào ngày chạy thận." }
-        ],
-        warning: "Cần chỉnh liều khi CrCl < 20 mL/phút (khác với Ceftriaxon). Tiêm tĩnh mạch chậm 3–5 phút hoặc truyền ngắn để tránh loạn nhịp.",
-        icdCodes: "J15, J18, N10, K65, A41, G00",
-        bhytNote: "• Thông tư 20/2022/TT-BYT: Thanh toán tại BV hạng ĐB, I, II, III (+ + +) trong nhiễm khuẩn nặng hô hấp dưới, tiết niệu, viêm phúc mạc nhiễm khuẩn nguyên phát (xơ gan), viêm màng não.",
-        sources: "FDA Claforan Label; EASL SBP Guidelines; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 187)"
-      },
-      {
-        id: "cefuroxim",
-        activeIngredient: "Cefuroxim (Uống Cefuroxim axetil / Tiêm truyền IV)",
-        brandNames: "Zinnat (250mg, 500mg), Zinacef (750mg, 1.5g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Uống (Cefuroxim axetil): Viêm họng, amidan, tiết niệu không biến chứng: 250 mg mỗi 12 giờ. Viêm phổi cộng đồng, đợt cấp COPD, viêm xoang cấp: 500 mg mỗi 12 giờ. BẮT BUỘC uống ngay sau bữa ăn để tăng sinh khả dụng.\n• Tiêm truyền IV: Nhiễm khuẩn vừa: 750 mg mỗi 8 giờ. Viêm phổi nặng/nhiễm khuẩn huyết: 1.5 g mỗi 8 giờ. Dự phòng phẫu thuật: 1.5 g IV 30–60 phút trước rạch da.",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl > 20 mL/phút", min: 20.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều cả dạng uống và dạng tiêm truyền IV." },
-          { label: "CrCl 10 – 20 mL/phút", min: 10, max: 20, isDialysis: false, dose: "• Uống: 250 – 500 mg mỗi 12 giờ.\n• IV: 750 mg mỗi 12 giờ." },
-          { label: "CrCl < 10 mL/phút", min: 0, max: 9.9, isDialysis: false, dose: "• Uống: 250 mg mỗi 24 giờ.\n• IV: 750 mg mỗi 24 giờ." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "Bổ sung 1 liều 750 mg IV sau mỗi buổi lọc máu." }
-        ],
-        warning: "Dạng uống không tương đương liều mg-sang-mg với dạng tiêm truyền. Các thuốc kháng acid/PPI có thể làm giảm hấp thu dạng uống.",
-        icdCodes: "J01, J02, J03, J15, J18, J20, J44.1, N39.0, L03",
-        bhytNote: "• Thông tư 20/2022/TT-BYT: Dạng uống thanh toán mọi tuyến (+ + + +), dạng tiêm tại BV hạng ĐB, I, II, III (+ + +) cho nhiễm khuẩn hô hấp, tiết niệu, da - mô mềm.",
-        sources: "FDA Zinacef / Ceftin Label; Dược thư Quốc gia VN 2022; Thông tư 20/2022/TT-BYT (STT 199)"
       },
       {
         id: "meropenem",
@@ -1250,25 +1226,6 @@
         icdCodes: "A41, J15, J18, N10, K65, G00",
         bhytNote: "• Thông tư 20/2022/TT-BYT (STT 204, thuốc đánh dấu *): Chỉ thanh toán tại BV hạng đặc biệt, hạng I, II và BV chuyên khoa lao - phổi (+ +). Bắt buộc hội chẩn duyệt kháng sinh ưu tiên theo QĐ 5631/QĐ-BYT.",
         sources: "FDA Merrem IV Label; Dược thư Quốc gia VN 2022; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT (STT 204)"
-      },
-      {
-        id: "ertapenem",
-        activeIngredient: "Ertapenem (Truyền tĩnh mạch IV / Tiêm bắp IM)",
-        brandNames: "Invanz (1g)",
-        drugGroup: "Kháng sinh",
-        renalMetric: "CrCl",
-        noRenalAdjust: false,
-        standardDose: "• Nhiễm khuẩn ổ bụng phức tạp, vùng chậu cấp, bàn chân ĐTĐ / da mô mềm, CAP nhập viện, viêm thận - bể thận do vi khuẩn sinh ESBL: 1 g mỗi 24 giờ.\n• Dự phòng phẫu thuật đại trực tràng: 1 g IV liều duy nhất trong vòng 1 giờ trước rạch da.\n• Cách dùng: Truyền TM trong 30 phút (hoặc tiêm bắp sâu sau khi pha với Lidocain 1%, tối đa 7 ngày IM).",
-        renalNote: "",
-        renalTiers: [
-          { label: "CrCl > 30 mL/phút", min: 30.1, max: null, isDialysis: false, dose: "Không cần chỉnh liều (1 g mỗi 24 giờ)." },
-          { label: "CrCl ≤ 30 mL/phút", min: 0, max: 30, isDialysis: false, dose: "500 mg mỗi 24 giờ." },
-          { label: "Chạy thận nhân tạo (HD)", min: null, max: null, isDialysis: true, dose: "500 mg mỗi 24 giờ; nếu dùng liều trong vòng 6 giờ trước buổi lọc máu thì bù thêm 150 mg sau lọc." }
-        ],
-        warning: "Tương tác mạnh làm giảm nồng độ Acid Valproic → nguy cơ co giật. Không phủ được Pseudomonas aeruginosa hay Acinetobacter baumannii.",
-        icdCodes: "K65, K81, N10, J18, L03, E11.5",
-        bhytNote: "• Thông tư 20/2022/TT-BYT (STT 202, thuốc đánh dấu *): Thanh toán tại BV hạng ĐB, I, II (+ +). Yêu cầu hội chẩn duyệt kháng sinh ưu tiên theo QĐ 5631/QĐ-BYT, phiếu cấy/kháng sinh đồ (vi khuẩn sinh ESBL) hoặc giải trình nhiễm khuẩn nặng.",
-        sources: "FDA Invanz Label; Dược thư Quốc gia VN 2022; Quyết định 5631/QĐ-BYT; Thông tư 20/2022/TT-BYT (STT 202)"
       }
     ];
 
@@ -1326,18 +1283,50 @@
       };
     }
 
+    // Map 200+ detailed drugGroup labels into ~13 clean canonical categories for fast dropdown selection
+    function getPrimaryGroup(rawGroup = "") {
+      const g = rawGroup.toLowerCase();
+      if (!g) return "Khác";
+      if (g.includes("chăm sóc giảm nhẹ") || g.includes("opioid") || g.includes("giảm đau") || g.includes("nsaid") || g.includes("migraine") || g.includes("triptan") || g.includes("chống nôn")) {
+        if (g.includes("gây mê")) return "Gây mê & Hồi sức";
+        return "Giảm đau & Chăm sóc giảm nhẹ";
+      }
+      if (g.includes("ung bướu") || g.includes("chống tiêu sợi huyết") && false) return "Ung bướu & Huyết học";
+      if (g.includes("kháng sinh") || g.includes("tuyến niệu") && g.includes("kháng")) return "Kháng sinh";
+      if (g.includes("kháng nấm") || g.includes("kháng virus") || g.includes("kháng lao") || g.includes("ký sinh trùng")) return "Kháng nấm, Virus, Lao & KST";
+      if (g.includes("tim mạch") || g.includes("chẹn") || g.includes("lợi tiểu") || g.includes("chống đông") || g.includes("giãn mạch") || g.includes("nitrat") || g.includes("vận mạch") || g.includes("co bóp") || g.includes("pde-3") || g.includes("pde-5") || g.includes("chống tiêu sợi huyết")) {
+        if (g.includes("nhãn khoa")) return "Nhãn khoa & Khác";
+        return "Tim mạch & Chống đông";
+      }
+      if (g.includes("nội tiết") || g.includes("đái tháo đường") || g.includes("tuyến giáp") || g.includes("hormon")) return "Nội tiết & Chuyển hóa";
+      if (g.includes("tiêu hóa") || g.includes("gan mật") || g.includes("somatostatin") || g.includes("co mạch tạng") || g.includes("nhuận tràng") || g.includes("tiêu chảy")) return "Tiêu hóa & Gan mật";
+      if (g.includes("hô hấp") || g.includes("dị ứng") || g.includes("histamin") || g.includes("leukotriene") || g.includes("giãn phế quản")) return "Hô hấp & Dị ứng";
+      if (g.includes("động kinh") || g.includes("tâm thần") || g.includes("an thần") || g.includes("trầm cảm") || g.includes("benzodiazepin") || g.includes("loạn thần") || g.includes("thần kinh") || g.includes("tiền đình")) return "Thần kinh & Tâm thần";
+      if (g.includes("dinh dưỡng") || g.includes("vitamin") || g.includes("khoáng chất")) return "Dinh dưỡng & Vitamin";
+      if (g.includes("cấp cứu") || g.includes("điện giải") || g.includes("dung dịch keo") || g.includes("thận")) return "Thận, Cấp cứu & Điện giải";
+      if (g.includes("cơ xương khớp") || g.includes("gút") || g.includes("loãng xương") || g.includes("bisphosphonate") || g.includes("dmard") || g.includes("rankl")) return "Cơ xương khớp";
+      if (g.includes("tiết niệu") || g.includes("tuyến tiền liệt")) return "Tiết niệu";
+      if (g.includes("corticoid") || g.includes("corticosteroid") || g.includes("miễn dịch")) return "Corticoid & Miễn dịch";
+      if (g.includes("ung bướu") || g.includes("huyết học")) return "Ung bướu & Huyết học";
+      if (g.includes("gây mê")) return "Gây mê & Hồi sức";
+      if (g.includes("sản khoa")) return "Sản khoa";
+      return "Nhóm khác";
+    }
+
     function loadPrefs() {
+      const defaultCompact = window.innerWidth < 720;
       try {
         const raw = localStorage.getItem(PREFS_KEY);
-        if (raw) return { hideBhyt: false, compactView: false, ...JSON.parse(raw) };
+        if (raw) return { hideBhyt: false, compactView: defaultCompact, ...JSON.parse(raw) };
       } catch (_) {}
-      return { hideBhyt: false, compactView: false };
+      return { hideBhyt: false, compactView: defaultCompact };
     }
     function savePrefs(p) {
       try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
     }
 
     let uiPrefs = loadPrefs();
+    let quickFilter = "all";
     let drugs = loadLocal();
     let currentUser = null;
     let canEdit = false;
@@ -1350,7 +1339,7 @@
       el.textContent = msg;
       el.className = "toast" + (isErr ? " err" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
     }
     function askConfirm(msg) {
       return new Promise((resolve) => {
@@ -1382,9 +1371,7 @@
     }
 
     function saveLocal(list) {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
-      } catch (_) {}
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch (_) {}
     }
 
     function updateNetStatus() {
@@ -1399,7 +1386,7 @@
     function applyToggleButtonsUI() {
       const bBtn = $("bhytToggleBtn");
       bBtn.classList.toggle("active", !!uiPrefs.hideBhyt);
-      bBtn.textContent = uiPrefs.hideBhyt ? "Đang ẩn BHYT & ICD" : "Ẩn BHYT & ICD";
+      bBtn.textContent = uiPrefs.hideBhyt ? "Đang ẩn BHYT" : "Ẩn BHYT & ICD";
 
       const cBtn = $("compactViewBtn");
       cBtn.classList.toggle("active", !!uiPrefs.compactView);
@@ -1415,9 +1402,18 @@
 
     $("compactViewBtn").addEventListener("click", () => {
       uiPrefs.compactView = !uiPrefs.compactView;
-      expandedCompactId = null;
       savePrefs(uiPrefs);
       applyToggleButtonsUI();
+      render();
+    });
+
+    $("quickChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qfilter]");
+      if (!btn) return;
+      quickFilter = btn.dataset.qfilter;
+      $("quickChips").querySelectorAll(".chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.qfilter === quickFilter);
+      });
       render();
     });
 
@@ -1441,57 +1437,43 @@
 
       const badge = $("modeBadge");
       if (canEdit) {
-        badge.textContent = "Chế độ: Quản trị (Thêm/Sửa/Xóa)";
+        badge.textContent = "Quản trị";
         badge.classList.add("edit");
       } else if (currentUser) {
-        badge.textContent = "Chế độ: Chỉ xem (Tài khoản không có quyền ghi)";
+        badge.textContent = "Chỉ xem (không có quyền ghi)";
         badge.classList.remove("edit");
       } else {
-        badge.textContent = "Chế độ: Chỉ xem";
+        badge.textContent = "Chỉ xem";
         badge.classList.remove("edit");
       }
-
       render();
     }
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      if (!user) {
-        canEdit = false;
-      } else if (ALLOWED_EMAIL) {
-        canEdit = (user.email || "").toLowerCase() === ALLOWED_EMAIL.trim().toLowerCase();
-      } else {
-        canEdit = true;
-      }
+      if (!user) canEdit = false;
+      else if (ALLOWED_EMAIL) canEdit = (user.email || "").toLowerCase() === ALLOWED_EMAIL.trim().toLowerCase();
+      else canEdit = true;
       applyAuthUI();
     });
 
     getRedirectResult(auth).catch(() => {});
 
     $("loginBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
+      try { await signInWithPopup(auth, provider); }
+      catch (err) {
         const code = err && err.code ? err.code : "";
         if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" || code === "auth/operation-not-supported-in-this-environment") {
-          try {
-            await signInWithRedirect(auth, provider);
-            return;
-          } catch (redirErr) {
-            showToast("Không thể đăng nhập Google: " + (redirErr.message || redirErr.code), true);
-            return;
-          }
+          try { await signInWithRedirect(auth, provider); return; }
+          catch (redirErr) { showToast("Không thể đăng nhập Google: " + (redirErr.message || redirErr.code), true); return; }
         }
         showToast("Không thể đăng nhập Google: " + (err.message || code), true);
       }
     });
 
     $("logoutBtn").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (err) {
-        showToast("Lỗi đăng xuất: " + (err.message || err.code), true);
-      }
+      try { await signOut(auth); }
+      catch (err) { showToast("Lỗi đăng xuất: " + (err.message || err.code), true); }
     });
 
     onValue(drugsRef, (snap) => {
@@ -1512,7 +1494,7 @@
       }
     }, (err) => {
       $("dbDot").className = "dot err";
-      $("dbText").textContent = "Firebase: Dùng dữ liệu nội bộ";
+      $("dbText").textContent = "Firebase: Nội bộ";
       console.warn("Firebase read error:", err);
       render();
     });
@@ -1526,24 +1508,37 @@
     }
 
     function formatRichText(str = "") {
-      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      const linkTokens = [];
+      let safe = escapeHtml(str);
+      // 1. Protect Markdown links [label](https://...)
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+        const idx = linkTokens.length;
+        linkTokens.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`);
+        return `\u0000LNK${idx}\u0000`;
+      });
+      // 2. Protect bare URLs
+      safe = safe.replace(/(https?:\/\/[^\s<\]\)]+)/g, (url) => {
+        const cleanUrl = url.replace(/[.,;]+$/, "");
+        const trailing = url.slice(cleanUrl.length);
+        const idx = linkTokens.length;
+        let shortHost = cleanUrl;
+        try { shortHost = new URL(cleanUrl).hostname.replace(/^www\./, ""); } catch (_) {}
+        linkTokens.push(`<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${shortHost} ↗</a>${trailing}`);
+        return `\u0000LNK${idx}\u0000`;
+      });
+      // 3. Bold **...** and Italic *...*
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+      // 4. Restore links
+      return safe.replace(/\u0000LNK(\d+)\u0000/g, (_, idx) => linkTokens[Number(idx)]);
     }
 
     function slugify(str = "") {
-      return str
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || ("drug-" + Date.now());
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("drug-" + Date.now());
     }
 
     function stripDiacritics(str = "") {
-      return String(str)
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/đ/g, "d")
-        .replace(/Đ/g, "D");
+      return String(str).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
     }
 
     const drugSearchCache = new WeakMap();
@@ -1559,30 +1554,69 @@
       const title = (d.activeIngredient || "").toLowerCase();
       const sub = `${d.brandNames || ""} ${d.drugGroup || ""}`.toLowerCase();
       cached = {
-        title,
-        titleAscii: stripDiacritics(title),
-        sub,
-        subAscii: stripDiacritics(sub),
-        full: raw,
-        fullAscii: stripDiacritics(raw)
+        title, titleAscii: stripDiacritics(title),
+        sub, subAscii: stripDiacritics(sub),
+        full: raw, fullAscii: stripDiacritics(raw),
+        primaryGroup: getPrimaryGroup(d.drugGroup || "")
       };
       drugSearchCache.set(d, cached);
       return cached;
     }
 
     function renderGroupOptions() {
-      const groups = [...new Set(drugs.map((d) => (d.drugGroup || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      const counts = new Map();
+      drugs.forEach((d) => {
+        const pg = getPrimaryGroup(d.drugGroup || "");
+        counts.set(pg, (counts.get(pg) || 0) + 1);
+      });
+      const groups = [...counts.keys()].sort((a, b) => a.localeCompare(b, "vi"));
       const cur = $("groupFilter").value;
-      $("groupFilter").innerHTML = `<option value="">Tất cả nhóm thuốc</option>` +
-        groups.map((g) => `<option value="${escapeHtml(g)}" ${g === cur ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
+      $("groupFilter").innerHTML = `<option value="">Tất cả nhóm thuốc (${drugs.length})</option>` +
+        groups.map((g) => `<option value="${escapeHtml(g)}" ${g === cur ? "selected" : ""}>${escapeHtml(g)} (${counts.get(g)})</option>`).join("");
     }
 
+    // Fixed: matches numeric range even if tier.isDialysis is also true!
     function tierMatchesGfr(tier, gfrVal) {
-      if (Number.isNaN(gfrVal) || gfrVal < 0 || tier.isDialysis) return false;
+      if (Number.isNaN(gfrVal) || gfrVal < 0) return false;
       if (tier.min === null && tier.max === null) return false;
       const geMin = tier.min === null || gfrVal >= tier.min;
       const leMax = tier.max === null || gfrVal <= tier.max;
       return geMin && leMax;
+    }
+
+    function buildRenalSectionHtml(d, hasGfr, gfrVal, isDialysisMode) {
+      const tiers = d.renalTiers || [];
+      if (d.noRenalAdjust) {
+        return `
+          <div class="no-renal-box">
+            <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
+            ${d.renalNote ? `<div>${formatRichText(d.renalNote)}</div>` : ""}
+          </div>
+        `;
+      }
+      const tierBlocks = tiers.map((t) => {
+        const isDialMatch = isDialysisMode && t.isDialysis;
+        const isGfrMatch = !isDialMatch && hasGfr && tierMatchesGfr(t, gfrVal);
+        const cls = isDialMatch ? "active-dialysis" : (isGfrMatch ? "active-tier" : "");
+        return `
+          <div class="dose-tier ${cls} ${t.isDialysis ? "dialysis-tier" : ""}">
+            <div class="dose-tier-label">${escapeHtml(t.label)}</div>
+            <div class="dose-tier-val">${formatRichText(t.dose)}</div>
+          </div>
+        `;
+      }).join("");
+      const noteBlock = d.renalNote ? `<div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>` : "";
+      return `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
+    }
+
+    function buildBhytHtml(d) {
+      if (uiPrefs.hideBhyt) return "";
+      const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const icdChips = icds.length
+        ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
+        : "";
+      const bhytText = d.bhytNote ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>` : "";
+      return (icdChips || bhytText) ? `<div class="bhyt-box">${icdChips}${bhytText}</div>` : "";
     }
 
     const PAGE_SIZE = 30;
@@ -1590,86 +1624,62 @@
     let renderedCount = 0;
     let currentHasGfr = false;
     let currentGfrVal = NaN;
-    let expandedCompactId = null;
+    let currentDialysisMode = false;
 
-    function buildDrugCardHtml(d, hasGfr, gfrVal) {
-      const isCompact = !!uiPrefs.compactView;
-      const isExpanded = isCompact && d.id === expandedCompactId;
-      if (isCompact && !isExpanded) {
+    function buildDrugCardHtml(d, hasGfr, gfrVal, isDialysisMode) {
+      if (uiPrefs.compactView) {
+        const subText = d.brandNames || d.drugGroup || "";
+        const metricTag = d.noRenalAdjust
+          ? `<span class="tag tag-norenal">Không chỉnh thận</span>`
+          : `<span class="tag tag-metric">${escapeHtml(d.renalMetric || "CrCl")}</span>`;
         return `
-          <article class="card compact-card" data-compact-id="${escapeHtml(d.id)}" role="button" tabindex="0" aria-expanded="false">
-            <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
-            <span class="compact-chevron" aria-hidden="true">▾</span>
+          <article class="card compact-card" data-open-detail="${escapeHtml(d.id)}" role="button" tabindex="0">
+            <div class="compact-main">
+              <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
+              ${subText ? `<div class="compact-sub">${escapeHtml(subText)}</div>` : ""}
+            </div>
+            <div class="compact-right">
+              ${metricTag}
+              <span class="compact-chevron" aria-hidden="true">›</span>
+            </div>
           </article>
         `;
       }
-      const metric = d.renalMetric || "CrCl";
-      const tiers = d.renalTiers || [];
 
+      const metric = d.renalMetric || "CrCl";
       const indicationHtml = d.standardDose ? `
         <div class="indication-box">
           <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
           <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
         </div>
       ` : "";
+      const renalSectionHtml = buildRenalSectionHtml(d, hasGfr, gfrVal, isDialysisMode);
+      const warnHtml = d.warning ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>` : "";
+      const bhytHtml = buildBhytHtml(d);
+      const srcLines = (d.sources || "").split(/\n+/).filter((s) => s.trim()).length;
+      const sourcesHtml = d.sources ? `
+        <details class="sources-details">
+          <summary>Nguồn tham khảo (${srcLines})</summary>
+          <div class="sources-body">${formatRichText(d.sources)}</div>
+        </details>
+      ` : "";
 
-      let renalSectionHtml = "";
-      if (d.noRenalAdjust) {
-        renalSectionHtml = `
-          <div class="no-renal-box">
-            <div class="no-renal-badge">✓ Không cần chỉnh liều theo chức năng thận</div>
-            ${d.renalNote ? `<div>${formatRichText(d.renalNote)}</div>` : ""}
+      const actionsBar = `
+        <div class="card-actions">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" data-open-detail="${escapeHtml(d.id)}">Xem 3 tab</button>
+            <button type="button" class="btn btn-sm" data-copy-drug="${escapeHtml(d.id)}">Sao chép</button>
           </div>
-        `;
-      } else {
-        const tierBlocks = tiers.map((t) => {
-          const isMatch = hasGfr && tierMatchesGfr(t, gfrVal);
-          return `
-            <div class="dose-tier ${isMatch ? "active-tier" : ""} ${t.isDialysis ? "dialysis-tier" : ""}">
-              <div class="dose-tier-label">${escapeHtml(t.label)}</div>
-              <div class="dose-tier-val">${formatRichText(t.dose)}</div>
-            </div>
-          `;
-        }).join("");
-
-        const noteBlock = d.renalNote ? `
-          <div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>
-        ` : "";
-
-        renalSectionHtml = `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
-      }
-
-      const warnHtml = d.warning
-        ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>`
-        : "";
-
-      let bhytHtml = "";
-      if (!uiPrefs.hideBhyt) {
-        const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
-        const icdChips = icds.length
-          ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
-          : "";
-        const bhytText = d.bhytNote
-          ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>`
-          : "";
-        if (icdChips || bhytText) {
-          bhytHtml = `<div class="bhyt-box">${icdChips}${bhytText}</div>`;
-        }
-      }
-
-      const sourcesHtml = d.sources
-        ? `<div class="sources-box"><strong>Nguồn:</strong> ${formatRichText(d.sources)}</div>`
-        : "";
-
-      const actionsBar = canEdit
-        ? `<div class="card-actions">
-            <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
-            <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
-          </div>`
-        : "";
+          ${canEdit ? `
+            <div class="card-actions-right">
+              <button type="button" class="btn btn-sm" data-edit="${escapeHtml(d.id)}">Sửa</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(d.id)}">Xóa</button>
+            </div>` : ""}
+        </div>
+      `;
 
       return `
-        <article class="card ${isExpanded ? "compact-expanded" : ""}" ${isExpanded ? `data-compact-id="${escapeHtml(d.id)}"` : ""}>
+        <article class="card">
           <div class="card-top">
             <div>
               <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
@@ -1678,7 +1688,6 @@
             <div class="tag-row">
               ${d.drugGroup ? `<span class="tag">${escapeHtml(d.drugGroup)}</span>` : ""}
               ${d.noRenalAdjust ? `<span class="tag tag-norenal">Không chỉnh liều thận</span>` : `<span class="tag tag-metric">${escapeHtml(metric)}</span>`}
-              ${isExpanded ? `<button type="button" class="compact-collapse-btn" data-collapse-compact="${escapeHtml(d.id)}">Thu gọn ▴</button>` : ""}
             </div>
           </div>
           ${indicationHtml}
@@ -1698,7 +1707,7 @@
       }
       const batchSize = uiPrefs.compactView ? PAGE_SIZE * 2 : PAGE_SIZE;
       const nextSlice = currentFiltered.slice(renderedCount, renderedCount + batchSize);
-      const html = nextSlice.map((d) => buildDrugCardHtml(d, currentHasGfr, currentGfrVal)).join("");
+      const html = nextSlice.map((d) => buildDrugCardHtml(d, currentHasGfr, currentGfrVal, currentDialysisMode)).join("");
       $("drugList").insertAdjacentHTML("beforeend", html);
       renderedCount += nextSlice.length;
 
@@ -1713,16 +1722,24 @@
 
     function render() {
       const q = $("searchInput").value.trim().toLowerCase();
+      $("clearSearchBtn").classList.toggle("hidden", !q);
       const qAscii = stripDiacritics(q);
       const useAsciiOnly = q === qAscii;
       const grp = $("groupFilter").value;
-      const gfrVal = parseFloat($("gfrInput").value);
+      const gfrRaw = $("gfrInput").value.trim();
+      $("clearGfrBtn").classList.toggle("hidden", !gfrRaw);
+      const gfrVal = parseFloat(gfrRaw);
       const hasGfr = !Number.isNaN(gfrVal) && gfrVal >= 0;
+      const isDialysisMode = quickFilter === "dialysis";
 
       const filtered = drugs.filter((d) => {
-        if (grp && (d.drugGroup || "").trim() !== grp) return false;
-        if (!q) return true;
         const idx = getSearchIndex(d);
+        if (grp && idx.primaryGroup !== grp) return false;
+        if (quickFilter === "renal_adjust" && d.noRenalAdjust) return false;
+        if (quickFilter === "no_renal" && !d.noRenalAdjust) return false;
+        if (quickFilter === "dialysis" && !(d.renalTiers || []).some((t) => t.isDialysis)) return false;
+        if (quickFilter === "palliative" && idx.primaryGroup !== "Giảm đau & Chăm sóc giảm nhẹ") return false;
+        if (!q) return true;
         return useAsciiOnly ? idx.fullAscii.includes(q) : idx.full.includes(q);
       });
 
@@ -1744,8 +1761,9 @@
       renderedCount = 0;
       currentHasGfr = hasGfr;
       currentGfrVal = gfrVal;
+      currentDialysisMode = isDialysisMode;
 
-      $("countInfo").textContent = `Hiển thị ${filtered.length} / ${drugs.length} thuốc`;
+      $("countInfo").textContent = `${filtered.length} / ${drugs.length} thuốc`;
 
       if (!filtered.length) {
         $("drugList").innerHTML = `<div class="empty">Không tìm thấy thuốc phù hợp.${canEdit ? " Bấm <strong>+ Thêm thuốc</strong> để bổ sung." : ""}</div>`;
@@ -1757,85 +1775,149 @@
       appendMoreCards();
     }
 
-    function toggleCompactCard(targetId, allowCollapseSame = true) {
-      if (!uiPrefs.compactView || !targetId) return;
-      const prevId = expandedCompactId;
-      if (prevId === targetId) {
-        if (!allowCollapseSame) return;
-        expandedCompactId = null;
+    // Detail 3-Tab Modal logic
+    let activeDetailDrug = null;
+    let activeDetailTab = "dose";
+
+    function renderDetailTabContent() {
+      if (!activeDetailDrug) return;
+      const d = activeDetailDrug;
+      const body = $("detailBody");
+      $("detailDialog").querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.dtab === activeDetailTab);
+      });
+
+      if (activeDetailTab === "dose") {
+        const indicationHtml = d.standardDose ? `
+          <div class="indication-box">
+            <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
+            <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
+          </div>` : "";
+        body.innerHTML = indicationHtml + buildRenalSectionHtml(d, currentHasGfr, currentGfrVal, currentDialysisMode);
+      } else if (activeDetailTab === "warn") {
+        const groupTag = d.drugGroup ? `<div class="note-box"><strong>Nhóm thuốc:</strong> ${escapeHtml(d.drugGroup)}<br><strong>Chỉ số thận:</strong> ${escapeHtml(d.renalMetric || "CrCl")}</div>` : "";
+        const warnHtml = d.warning ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>` : `<div class="note-box">Chưa ghi nhận cảnh báo đặc biệt.</div>`;
+        body.innerHTML = groupTag + warnHtml;
       } else {
-        expandedCompactId = targetId;
+        const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
+        const icdChips = icds.length ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10 gợi ý:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>` : "";
+        const bhytText = d.bhytNote ? `<div class="bhyt-text"><strong>Điều kiện BHYT:</strong> ${formatRichText(d.bhytNote)}</div>` : "";
+        const bhytBox = (icdChips || bhytText) ? `<div class="bhyt-box">${icdChips}${bhytText}</div>` : "";
+        const srcBox = d.sources ? `<div class="sources-details" style="padding:8px 10px;"><strong>Nguồn tài liệu:</strong><div class="sources-body">${formatRichText(d.sources)}</div></div>` : "";
+        body.innerHTML = bhytBox + srcBox || `<div class="note-box">Chưa có thông tin BHYT / Nguồn.</div>`;
       }
+      body.scrollTop = 0;
+    }
 
-      if (prevId) {
-        const prevEl = $("drugList").querySelector(`.card.compact-expanded[data-compact-id="${CSS.escape(prevId)}"]`);
-        const prevDrug = currentFiltered.find((d) => d.id === prevId) || drugs.find((d) => d.id === prevId);
-        if (prevEl && prevDrug) {
-          prevEl.outerHTML = buildDrugCardHtml(prevDrug, currentHasGfr, currentGfrVal);
+    function openDetailModal(id) {
+      const d = drugs.find((x) => x.id === id);
+      if (!d) return;
+      activeDetailDrug = d;
+      activeDetailTab = "dose";
+      $("detailTitle").textContent = d.activeIngredient;
+      $("detailSub").textContent = d.brandNames || "";
+      $("detailEditBtn").classList.toggle("hidden", !canEdit);
+      $("detailDelBtn").classList.toggle("hidden", !canEdit);
+      renderDetailTabContent();
+      $("detailDialog").showModal();
+    }
+
+    $("detailDialog").addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-dtab]");
+      if (tabBtn) {
+        activeDetailTab = tabBtn.dataset.dtab;
+        renderDetailTabContent();
+      }
+    });
+    $("closeDetailBtn").addEventListener("click", () => $("detailDialog").close());
+    $("closeDetailBtn2").addEventListener("click", () => $("detailDialog").close());
+    $("detailCopyBtn").addEventListener("click", () => {
+      if (activeDetailDrug) copyDrugDose(activeDetailDrug);
+    });
+    $("detailEditBtn").addEventListener("click", () => {
+      if (!activeDetailDrug) return;
+      const id = activeDetailDrug.id;
+      $("detailDialog").close();
+      openEdit(id);
+    });
+    $("detailDelBtn").addEventListener("click", () => {
+      if (!activeDetailDrug) return;
+      const id = activeDetailDrug.id;
+      $("detailDialog").close();
+      deleteDrug(id);
+    });
+
+    async function copyDrugDose(d) {
+      const lines = [d.activeIngredient];
+      if (d.brandNames) lines.push(`Biệt dược: ${d.brandNames}`);
+      if (d.standardDose) lines.push(`\n[Liều chuẩn]\n${d.standardDose.replace(/\*\*/g, "")}`);
+      if (!d.noRenalAdjust && d.renalTiers && d.renalTiers.length) {
+        const matched = d.renalTiers.find((t) => (currentDialysisMode && t.isDialysis) || (currentHasGfr && tierMatchesGfr(t, currentGfrVal)));
+        if (matched) {
+          lines.push(`\n[${matched.label}]\n${matched.dose.replace(/\*\*/g, "")}`);
         }
       }
-
-      if (expandedCompactId) {
-        const nextEl = $("drugList").querySelector(`.card[data-compact-id="${CSS.escape(expandedCompactId)}"]`);
-        const nextDrug = currentFiltered.find((d) => d.id === expandedCompactId) || drugs.find((d) => d.id === expandedCompactId);
-        if (nextEl && nextDrug) {
-          nextEl.outerHTML = buildDrugCardHtml(nextDrug, currentHasGfr, currentGfrVal);
-          const updatedEl = $("drugList").querySelector(`.card.compact-expanded[data-compact-id="${CSS.escape(expandedCompactId)}"]`);
-          if (updatedEl) updatedEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast(`Đã sao chép liều ${d.activeIngredient}`);
+      } catch (_) {
+        showToast("Trình duyệt không cho phép sao chép tự động.", true);
       }
     }
 
     $("drugList").addEventListener("click", (e) => {
       if (canEdit) {
         const editBtn = e.target.closest("[data-edit]");
-        if (editBtn) {
-          openEdit(editBtn.dataset.edit);
-          return;
-        }
+        if (editBtn) { openEdit(editBtn.dataset.edit); return; }
         const delBtn = e.target.closest("[data-del]");
-        if (delBtn) {
-          deleteDrug(delBtn.dataset.del);
-          return;
-        }
+        if (delBtn) { deleteDrug(delBtn.dataset.del); return; }
       }
-
-      if (!uiPrefs.compactView) return;
-      const collapseBtn = e.target.closest("[data-collapse-compact]");
-      if (collapseBtn) {
-        toggleCompactCard(collapseBtn.dataset.collapseCompact, true);
+      const copyBtn = e.target.closest("[data-copy-drug]");
+      if (copyBtn) {
+        const d = drugs.find((x) => x.id === copyBtn.dataset.copyDrug);
+        if (d) copyDrugDose(d);
         return;
       }
-      const cardEl = e.target.closest("[data-compact-id]");
-      if (!cardEl) return;
-      const id = cardEl.dataset.compactId;
-      if (id === expandedCompactId) {
-        if (e.target.closest(".card-top")) {
-          toggleCompactCard(id, true);
-        }
-      } else {
-        toggleCompactCard(id, false);
+      const detailTrigger = e.target.closest("[data-open-detail]");
+      if (detailTrigger) {
+        openDetailModal(detailTrigger.dataset.openDetail);
       }
     });
 
     $("drugList").addEventListener("keydown", (e) => {
-      if (!uiPrefs.compactView) return;
       if (e.key !== "Enter" && e.key !== " ") return;
-      const cardEl = e.target.closest(".compact-card[data-compact-id]");
+      const cardEl = e.target.closest(".compact-card[data-open-detail]");
       if (!cardEl) return;
       e.preventDefault();
-      toggleCompactCard(cardEl.dataset.compactId, true);
+      openDetailModal(cardEl.dataset.openDetail);
     });
 
     $("loadMoreBtn").addEventListener("click", appendMoreCards);
     if ("IntersectionObserver" in window) {
       const loadMoreObserver = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          appendMoreCards();
-        }
+        if (entries.some((entry) => entry.isIntersecting)) appendMoreCards();
       }, { rootMargin: "300px 0px" });
       loadMoreObserver.observe($("loadMoreWrap"));
     }
+
+    // Back to top button
+    window.addEventListener("scroll", () => {
+      $("backTopBtn").classList.toggle("hidden", window.scrollY < 450);
+    }, { passive: true });
+    $("backTopBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    $("clearSearchBtn").addEventListener("click", () => {
+      $("searchInput").value = "";
+      lastSearchQuery = "";
+      render();
+      $("searchInput").focus();
+    });
+    $("clearGfrBtn").addEventListener("click", () => {
+      $("gfrInput").value = "";
+      render();
+    });
 
     function renderTierEditor() {
       const noRenal = $("noRenalAdjustChk").checked;
@@ -1984,6 +2066,7 @@
     $("addBtn").addEventListener("click", openAdd);
     $("closeDialogBtn").addEventListener("click", () => $("drugDialog").close());
     $("cancelDialogBtn").addEventListener("click", () => $("drugDialog").close());
+
     let searchDebounceTimer = null;
     let gfrDebounceTimer = null;
     let lastSearchQuery = "";
@@ -1991,14 +2074,12 @@
 
     function handleSearchInput(immediate = false) {
       const nextQ = searchInputEl.value.trim().toLowerCase();
+      $("clearSearchBtn").classList.toggle("hidden", !nextQ);
       if (nextQ === lastSearchQuery && !immediate) return;
       lastSearchQuery = nextQ;
       clearTimeout(searchDebounceTimer);
-      if (immediate) {
-        render();
-      } else {
-        searchDebounceTimer = setTimeout(render, 180);
-      }
+      if (immediate) render();
+      else searchDebounceTimer = setTimeout(render, 180);
     }
 
     searchInputEl.addEventListener("input", () => handleSearchInput(false));
@@ -2042,12 +2123,8 @@
       const validScr = !Number.isNaN(scrRaw) && scrRaw > 0;
       const scrMg = validScr ? (scrUnit === "umol" ? scrRaw / 88.4 : scrRaw) : NaN;
 
-      lastCalcEgfr = null;
-      lastCalcEgfrCys = null;
-      lastCalcEgfrBsa = null;
-      lastCalcCrcl = null;
-      let rawEgfrCr = null;
-      let rawEgfrCrCys = null;
+      lastCalcEgfr = null; lastCalcEgfrCys = null; lastCalcEgfrBsa = null; lastCalcCrcl = null;
+      let rawEgfrCr = null; let rawEgfrCrCys = null;
 
       if (validAge && validScr) {
         const kappa = sex === "female" ? 0.7 : 0.9;
@@ -2067,9 +2144,7 @@
       } else {
         $("egfrVal").innerHTML = `— <small>mL/phút/1.73m²</small>`;
         $("egfrStageBadge").className = "stage-pill hidden";
-        $("egfrSub").textContent = (!Number.isNaN(age) && age < 18)
-          ? "CKD-EPI 2021 chỉ áp dụng cho người ≥ 18 tuổi."
-          : "Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024.";
+        $("egfrSub").textContent = (!Number.isNaN(age) && age < 18) ? "CKD-EPI 2021 chỉ áp dụng cho người ≥ 18 tuổi." : "Nhập tuổi, giới và Creatinine để tính theo KDIGO 2024.";
         $("applyEgfrBtn").classList.add("hidden");
       }
 
@@ -2154,18 +2229,10 @@
       $(id).addEventListener("change", updateRenalCalculator);
     });
 
-    $("applyEgfrBtn").addEventListener("click", () => {
-      if (lastCalcEgfr !== null) { $("gfrInput").value = lastCalcEgfr; render(); }
-    });
-    $("applyEgfrCysBtn").addEventListener("click", () => {
-      if (lastCalcEgfrCys !== null) { $("gfrInput").value = lastCalcEgfrCys; render(); }
-    });
-    $("applyEgfrBsaBtn").addEventListener("click", () => {
-      if (lastCalcEgfrBsa !== null) { $("gfrInput").value = lastCalcEgfrBsa; render(); }
-    });
-    $("applyCrclBtn").addEventListener("click", () => {
-      if (lastCalcCrcl !== null) { $("gfrInput").value = lastCalcCrcl; render(); }
-    });
+    $("applyEgfrBtn").addEventListener("click", () => { if (lastCalcEgfr !== null) { $("gfrInput").value = lastCalcEgfr; render(); } });
+    $("applyEgfrCysBtn").addEventListener("click", () => { if (lastCalcEgfrCys !== null) { $("gfrInput").value = lastCalcEgfrCys; render(); } });
+    $("applyEgfrBsaBtn").addEventListener("click", () => { if (lastCalcEgfrBsa !== null) { $("gfrInput").value = lastCalcEgfrBsa; render(); } });
+    $("applyCrclBtn").addEventListener("click", () => { if (lastCalcCrcl !== null) { $("gfrInput").value = lastCalcCrcl; render(); } });
 
     $("toggleCalcBtn").addEventListener("click", () => {
       const panel = $("renalCalcPanel");
@@ -2174,11 +2241,7 @@
     });
 
     $("resetCalcBtn").addEventListener("click", () => {
-      $("calcAge").value = "";
-      $("calcScr").value = "";
-      $("calcWeight").value = "";
-      $("calcHeight").value = "";
-      $("calcCys").value = "";
+      ["calcAge", "calcScr", "calcWeight", "calcHeight", "calcCys"].forEach((id) => { $(id).value = ""; });
       updateRenalCalculator();
     });
 
@@ -2221,21 +2284,14 @@
         for (const file of files) {
           const text = await file.text();
           let parsed;
-          try {
-            parsed = JSON.parse(text);
-          } catch (parseErr) {
-            throw new Error(`Tệp "${file.name}" không đúng định dạng JSON (${parseErr.message}).`);
-          }
-          if (Array.isArray(parsed)) {
-            combined.push(...parsed);
-          } else if (parsed && typeof parsed === "object") {
-            if (parsed.activeIngredient || parsed.name) {
-              combined.push(parsed);
-            } else {
+          try { parsed = JSON.parse(text); }
+          catch (parseErr) { throw new Error(`Tệp "${file.name}" không đúng định dạng JSON (${parseErr.message}).`); }
+          if (Array.isArray(parsed)) combined.push(...parsed);
+          else if (parsed && typeof parsed === "object") {
+            if (parsed.activeIngredient || parsed.name) combined.push(parsed);
+            else {
               const values = Object.values(parsed).filter((v) => v && typeof v === "object");
-              if (!values.length) {
-                throw new Error(`Tệp "${file.name}" phải là mảng (Array) các thuốc.`);
-              }
+              if (!values.length) throw new Error(`Tệp "${file.name}" phải là mảng (Array) các thuốc.`);
               combined.push(...values);
             }
           } else {
@@ -2247,7 +2303,7 @@
         const infoEl = $("jsonFilesInfo");
         infoEl.textContent = `Đã chọn ${loadedNames.length} tệp (${loadedNames.join(", ")}) — tổng ${combined.length} mục.`;
         infoEl.classList.remove("hidden");
-        showToast(`Đã đọc ${loadedNames.length} tệp (${combined.length} mục). Bấm "Nạp & Gộp thêm" hoặc "Ghi đè toàn bộ" để áp dụng.`);
+        showToast(`Đã đọc ${loadedNames.length} tệp (${combined.length} mục).`);
       } catch (err) {
         showToast("Không đọc được tệp JSON: " + (err.message || err), true);
       }
@@ -2268,35 +2324,22 @@
         const obj = Object.fromEntries(nextList.map((d) => [d.id, d]));
         set(ref(db, "drugs"), obj)
           .then(() => {
-            drugs = nextList;
-            saveLocal(drugs);
-            renderGroupOptions();
-            render();
-            $("ioDialog").close();
+            drugs = nextList; saveLocal(drugs); renderGroupOptions(); render(); $("ioDialog").close();
             showToast(successMsg + " (đã đồng bộ Firebase)");
           })
           .catch((err) => {
-            drugs = nextList;
-            saveLocal(drugs);
-            renderGroupOptions();
-            render();
-            $("ioDialog").close();
+            drugs = nextList; saveLocal(drugs); renderGroupOptions(); render(); $("ioDialog").close();
             showToast(successMsg + " (lưu trên máy; lỗi Firebase: " + (err.message || err.code) + ")", true);
           });
       } else {
-        drugs = nextList;
-        saveLocal(drugs);
-        renderGroupOptions();
-        render();
-        $("ioDialog").close();
+        drugs = nextList; saveLocal(drugs); renderGroupOptions(); render(); $("ioDialog").close();
         showToast(successMsg + " (đã lưu trên máy — đăng nhập Google để đồng bộ Firebase)");
       }
     }
 
     $("restoreDefaultBtn").addEventListener("click", async () => {
-      if (!(await askConfirm("Khôi phục danh sách 10 thuốc chuẩn hóa Đợt 1?"))) return;
-      const normalizedDefaults = DEFAULT_DRUGS.map((d) => normalizeRecord(d, d.id));
-      commitDrugList(normalizedDefaults, "Đã khôi phục 10 thuốc Đợt 1");
+      if (!(await askConfirm("Khôi phục danh sách thuốc mặc định?"))) return;
+      commitDrugList(DEFAULT_DRUGS.map((d) => normalizeRecord(d, d.id)), "Đã khôi phục dữ liệu mặc định");
     });
 
     $("mergeJsonBtn").addEventListener("click", () => {
@@ -2344,9 +2387,7 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
-          .then((reg) => {
-            reg.update().catch(() => {});
-          })
+          .then((reg) => { reg.update().catch(() => {}); })
           .catch(() => {});
       });
     }
