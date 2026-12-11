@@ -503,6 +503,54 @@
       font-size: 13px;
       color: var(--muted);
     }
+
+    .metric-toggle-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .metric-toggle-btn.is-egfr {
+      border-color: #0369a1;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .compact-preview {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .compact-preview.match { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .compact-preview.dialysis { background: #eff6ff; color: #0369a1; border: 1px solid #bae6fd; }
+    .compact-preview.ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .compact-preview.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .compact-preview.danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .metric-mismatch-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     .load-more-wrap {
       display: flex;
       justify-content: center;
@@ -871,27 +919,22 @@
       <select id="groupFilter" class="input" style="flex: 1 1 220px; width: auto; min-width: 175px;">
         <option value="">Tất cả nhóm thuốc</option>
       </select>
-      <button id="bhytToggleBtn" class="btn" type="button" title="Ẩn hoặc hiện mã ICD-10 và điều kiện BHYT">Ẩn BHYT &amp; ICD</button>
-      <button id="compactViewBtn" class="btn" type="button" title="Hiển thị danh sách gọn, chạm để xem chi tiết 3 tab">Xem gọn</button>
     </div>
 
     <div class="quick-chips" id="quickChips">
       <button type="button" class="chip-btn active" data-qfilter="all">Tất cả</button>
-      <button type="button" class="chip-btn" data-qfilter="renal_adjust">Cần chỉnh liều thận</button>
       <button type="button" class="chip-btn" data-qfilter="no_renal">Không chỉnh liều thận</button>
       <button type="button" class="chip-btn dialysis" data-qfilter="dialysis">Đang lọc máu (HD/CRRT)</button>
-      <button type="button" class="chip-btn" data-qfilter="palliative">Giảm đau &amp; Giảm nhẹ</button>
     </div>
 
     <div class="renal-box">
       <div class="renal-top">
         <div class="renal-controls">
-          <strong>CrCl / eGFR:</strong>
+          <button id="metricToggleBtn" type="button" class="metric-toggle-btn" title="Bấm để đổi giữa CrCl và eGFR">CrCl ⇄</button>
           <div class="gfr-wrap">
             <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
             <button id="clearGfrBtn" class="clear-inp-btn hidden" type="button" aria-label="Xóa GFR">✕</button>
           </div>
-          <span class="meta-info meta-gfr-hint">mL/phút (tự động tô sáng ngưỡng riêng từng thuốc)</span>
           <button id="toggleCalcBtn" class="btn btn-sm" type="button">Tính eGFR / CrCl</button>
         </div>
         <div class="meta-info">
@@ -1168,7 +1211,6 @@
     const provider = new GoogleAuthProvider();
     const drugsRef = ref(db, "drugs");
     const LOCAL_KEY = "tra_cuu_thuoc_cache_v4";
-    const PREFS_KEY = "tra_cuu_thuoc_ui_prefs_v3";
 
     const DEFAULT_DRUGS = [
       {
@@ -1313,20 +1355,18 @@
       return "Nhóm khác";
     }
 
-    function loadPrefs() {
-      const defaultCompact = window.innerWidth < 720;
-      try {
-        const raw = localStorage.getItem(PREFS_KEY);
-        if (raw) return { hideBhyt: false, compactView: defaultCompact, ...JSON.parse(raw) };
-      } catch (_) {}
-      return { hideBhyt: false, compactView: defaultCompact };
-    }
-    function savePrefs(p) {
-      try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
-    }
-
-    let uiPrefs = loadPrefs();
     let quickFilter = "all";
+    let selectedMetric = "CrCl";
+    function setMetric(m) {
+      selectedMetric = m === "eGFR" ? "eGFR" : "CrCl";
+      const btn = $("metricToggleBtn");
+      btn.textContent = selectedMetric + " ⇄";
+      btn.classList.toggle("is-egfr", selectedMetric === "eGFR");
+    }
+    $("metricToggleBtn").addEventListener("click", () => {
+      setMetric(selectedMetric === "CrCl" ? "eGFR" : "CrCl");
+      render();
+    });
     let drugs = loadLocal();
     let currentUser = null;
     let canEdit = false;
@@ -1382,30 +1422,6 @@
     window.addEventListener("online", updateNetStatus);
     window.addEventListener("offline", updateNetStatus);
     updateNetStatus();
-
-    function applyToggleButtonsUI() {
-      const bBtn = $("bhytToggleBtn");
-      bBtn.classList.toggle("active", !!uiPrefs.hideBhyt);
-      bBtn.textContent = uiPrefs.hideBhyt ? "Đang ẩn BHYT" : "Ẩn BHYT & ICD";
-
-      const cBtn = $("compactViewBtn");
-      cBtn.classList.toggle("active", !!uiPrefs.compactView);
-      cBtn.textContent = uiPrefs.compactView ? "Đang xem gọn" : "Xem gọn";
-    }
-
-    $("bhytToggleBtn").addEventListener("click", () => {
-      uiPrefs.hideBhyt = !uiPrefs.hideBhyt;
-      savePrefs(uiPrefs);
-      applyToggleButtonsUI();
-      render();
-    });
-
-    $("compactViewBtn").addEventListener("click", () => {
-      uiPrefs.compactView = !uiPrefs.compactView;
-      savePrefs(uiPrefs);
-      applyToggleButtonsUI();
-      render();
-    });
 
     $("quickChips").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-qfilter]");
@@ -1605,13 +1621,16 @@
           </div>
         `;
       }).join("");
+      const drugMetric = d.renalMetric || "CrCl";
+      const mismatchNote = (hasGfr && !isDialysisMode && drugMetric !== selectedMetric)
+        ? `<div class="metric-mismatch-note">⚠ Bạn đang nhập ${escapeHtml(selectedMetric)} ${gfrVal}, nhưng thuốc này chỉnh liều theo <strong>${escapeHtml(drugMetric)}</strong>.</div>`
+        : "";
       const noteBlock = d.renalNote ? `<div class="note-box"><strong>Lưu ý chỉnh liều thận:</strong> ${formatRichText(d.renalNote)}</div>` : "";
-      return `<div class="dose-tiers">${tierBlocks}${noteBlock}</div>`;
+      return `<div class="dose-tiers">${mismatchNote}${tierBlocks}${noteBlock}</div>`;
     }
 
     function buildBhytHtml(d) {
-      if (uiPrefs.hideBhyt) return "";
-      const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
+            const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
       const icdChips = icds.length
         ? `<div class="icd-list"><strong style="font-size:12px;">ICD-10:</strong> ${icds.map((c) => `<span class="icd-chip">${escapeHtml(c)}</span>`).join("")}</div>`
         : "";
@@ -1626,9 +1645,36 @@
     let currentGfrVal = NaN;
     let currentDialysisMode = false;
 
+    function getCompactPreview(d, hasGfr, gfrVal, isDialysisMode) {
+      if (!hasGfr && !isDialysisMode) return null;
+      if (d.noRenalAdjust) {
+        return { cls: "ok", text: "✓ Không cần chỉnh liều thận" };
+      }
+      const tiers = d.renalTiers || [];
+      const matched = isDialysisMode
+        ? tiers.find((t) => t.isDialysis)
+        : tiers.find((t) => tierMatchesGfr(t, gfrVal));
+      if (!matched) return null;
+      const cleanDose = String(matched.dose || "")
+        .replace(/\*\*/g, "")
+        .replace(/\n+/g, " • ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const shortDose = cleanDose.length > 95 ? cleanDose.slice(0, 92) + "..." : cleanDose;
+      const isDanger = /chống chỉ định|tránh dùng|không khuyến cáo|ngừng thuốc/i.test(cleanDose);
+      const drugMetric = d.renalMetric || "CrCl";
+      const mismatch = !isDialysisMode && drugMetric !== selectedMetric;
+      const prefix = isDialysisMode ? "Lọc máu: " : `${drugMetric} ${gfrVal}${mismatch ? ` (đang chọn ${selectedMetric})` : ""}: `;
+      let cls = isDialysisMode ? "dialysis" : "match";
+      if (isDanger) cls = "danger";
+      else if (mismatch) cls = "warn";
+      return { cls, text: (isDanger ? "⚠ " : "") + prefix + shortDose };
+    }
+
     function buildDrugCardHtml(d, hasGfr, gfrVal, isDialysisMode) {
-      if (uiPrefs.compactView) {
+      if (true) {
         const subText = d.brandNames || d.drugGroup || "";
+        const preview = getCompactPreview(d, hasGfr, gfrVal, isDialysisMode);
         const metricTag = d.noRenalAdjust
           ? `<span class="tag tag-norenal">Không chỉnh thận</span>`
           : `<span class="tag tag-metric">${escapeHtml(d.renalMetric || "CrCl")}</span>`;
@@ -1637,6 +1683,7 @@
             <div class="compact-main">
               <h3 class="drug-name">${escapeHtml(d.activeIngredient)}</h3>
               ${subText ? `<div class="compact-sub">${escapeHtml(subText)}</div>` : ""}
+              ${preview ? `<div class="compact-preview ${preview.cls}">${escapeHtml(preview.text)}</div>` : ""}
             </div>
             <div class="compact-right">
               ${metricTag}
@@ -1705,7 +1752,7 @@
         $("loadMoreWrap").classList.add("hidden");
         return;
       }
-      const batchSize = uiPrefs.compactView ? PAGE_SIZE * 2 : PAGE_SIZE;
+      const batchSize = PAGE_SIZE * 2;
       const nextSlice = currentFiltered.slice(renderedCount, renderedCount + batchSize);
       const html = nextSlice.map((d) => buildDrugCardHtml(d, currentHasGfr, currentGfrVal, currentDialysisMode)).join("");
       $("drugList").insertAdjacentHTML("beforeend", html);
@@ -1735,10 +1782,8 @@
       const filtered = drugs.filter((d) => {
         const idx = getSearchIndex(d);
         if (grp && idx.primaryGroup !== grp) return false;
-        if (quickFilter === "renal_adjust" && d.noRenalAdjust) return false;
         if (quickFilter === "no_renal" && !d.noRenalAdjust) return false;
         if (quickFilter === "dialysis" && !(d.renalTiers || []).some((t) => t.isDialysis)) return false;
-        if (quickFilter === "palliative" && idx.primaryGroup !== "Giảm đau & Chăm sóc giảm nhẹ") return false;
         if (!q) return true;
         return useAsciiOnly ? idx.fullAscii.includes(q) : idx.full.includes(q);
       });
@@ -2229,10 +2274,10 @@
       $(id).addEventListener("change", updateRenalCalculator);
     });
 
-    $("applyEgfrBtn").addEventListener("click", () => { if (lastCalcEgfr !== null) { $("gfrInput").value = lastCalcEgfr; render(); } });
-    $("applyEgfrCysBtn").addEventListener("click", () => { if (lastCalcEgfrCys !== null) { $("gfrInput").value = lastCalcEgfrCys; render(); } });
-    $("applyEgfrBsaBtn").addEventListener("click", () => { if (lastCalcEgfrBsa !== null) { $("gfrInput").value = lastCalcEgfrBsa; render(); } });
-    $("applyCrclBtn").addEventListener("click", () => { if (lastCalcCrcl !== null) { $("gfrInput").value = lastCalcCrcl; render(); } });
+    $("applyEgfrBtn").addEventListener("click", () => { if (lastCalcEgfr !== null) { setMetric("eGFR"); $("gfrInput").value = lastCalcEgfr; render(); } });
+    $("applyEgfrCysBtn").addEventListener("click", () => { if (lastCalcEgfrCys !== null) { setMetric("eGFR"); $("gfrInput").value = lastCalcEgfrCys; render(); } });
+    $("applyEgfrBsaBtn").addEventListener("click", () => { if (lastCalcEgfrBsa !== null) { setMetric("eGFR"); $("gfrInput").value = lastCalcEgfrBsa; render(); } });
+    $("applyCrclBtn").addEventListener("click", () => { if (lastCalcCrcl !== null) { setMetric("CrCl"); $("gfrInput").value = lastCalcCrcl; render(); } });
 
     $("toggleCalcBtn").addEventListener("click", () => {
       const panel = $("renalCalcPanel");
@@ -2365,7 +2410,6 @@
     });
 
     renderGroupOptions();
-    applyToggleButtonsUI();
     applyAuthUI();
 
     $("clearCacheReloadBtn").addEventListener("click", async () => {
