@@ -1356,6 +1356,7 @@
     }
 
     let quickFilter = "all";
+    const $ = (id) => document.getElementById(id);
     let selectedMetric = "CrCl";
     function setMetric(m) {
       selectedMetric = m === "eGFR" ? "eGFR" : "CrCl";
@@ -1372,7 +1373,6 @@
     let canEdit = false;
     let modalTiers = [];
 
-    const $ = (id) => document.getElementById(id);
     let toastTimer = null;
     function showToast(msg, isErr = false) {
       const el = $("toastBox");
