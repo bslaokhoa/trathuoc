@@ -1325,32 +1325,49 @@
       };
     }
 
-    // Map 200+ detailed drugGroup labels into ~13 clean canonical categories for fast dropdown selection
-    function getPrimaryGroup(rawGroup = "") {
+    const RENAL_URO_ELECTROLYTE_IDS = new Set([
+      "potassium_chloride_kcl",
+      "magnesium_sulfate",
+      "calcium_gluconate_chloride",
+      "phosphate_iv_oral",
+      "natri_bicarbonat",
+      "natri_clorid_3_percent",
+      "natri_glycerophosphat",
+      "fructose_1_6_diphosphate",
+      "kayexalate_kalimate",
+      "sevelamer",
+      "epoetin_alfa",
+      "cinacalcet",
+      "mannitol",
+      "tamsulosin",
+      "alfuzosin",
+      "silodosin",
+      "solifenacin",
+      "mirabegron",
+      "finasterid_dutasterid"
+    ]);
+
+    // Map 200+ detailed drugGroup labels into clean clinical specialty categories (no standalone Emergency group; Urology/Nephrology/Electrolytes unified)
+    function getPrimaryGroup(rawGroup = "", drugId = "") {
       const g = rawGroup.toLowerCase();
-      if (!g) return "Khác";
-      if (g.includes("chăm sóc giảm nhẹ") || g.includes("opioid") || g.includes("giảm đau") || g.includes("nsaid") || g.includes("migraine") || g.includes("triptan") || g.includes("chống nôn")) {
-        if (g.includes("gây mê")) return "Gây mê & Hồi sức";
-        return "Giảm đau & Chăm sóc giảm nhẹ";
-      }
-      if (g.includes("ung bướu") || g.includes("chống tiêu sợi huyết") && false) return "Ung bướu & Huyết học";
-      if (g.includes("kháng sinh") || g.includes("tuyến niệu") && g.includes("kháng")) return "Kháng sinh";
+      if (!g) return "Nhóm khác";
+      if (RENAL_URO_ELECTROLYTE_IDS.has(drugId)) return "Thận - Tiết niệu & Điện giải";
+      if (drugId.includes("finerenon")) return "Tim mạch & Chống đông";
+      if (g.includes("nhãn khoa")) return "Nhãn khoa & Khác";
+      if (g.includes("cơ xương khớp") || g.includes("gút") || g.includes("loãng xương") || g.includes("bisphosphonate") || g.includes("dmard") || g.includes("rankl")) return "Cơ xương khớp";
+      if (g.includes("corticoid") || g.includes("corticosteroid") || g.includes("miễn dịch")) return "Corticoid & Miễn dịch";
+      if (g.includes("gây mê") || g.includes("giải độc đặc hiệu (opioid") || g.includes("dung dịch keo")) return "Gây mê & Hồi sức";
+      if (g.includes("chăm sóc giảm nhẹ") || g.includes("opioid") || g.includes("giảm đau") || g.includes("nsaid") || g.includes("migraine") || g.includes("triptan") || g.includes("chống nôn")) return "Giảm đau & Chăm sóc giảm nhẹ";
+      if (g.includes("kháng sinh")) return "Kháng sinh";
       if (g.includes("kháng nấm") || g.includes("kháng virus") || g.includes("kháng lao") || g.includes("ký sinh trùng")) return "Kháng nấm, Virus, Lao & KST";
-      if (g.includes("tim mạch") || g.includes("chẹn") || g.includes("lợi tiểu") || g.includes("chống đông") || g.includes("giãn mạch") || g.includes("nitrat") || g.includes("vận mạch") || g.includes("co bóp") || g.includes("pde-3") || g.includes("pde-5") || g.includes("chống tiêu sợi huyết")) {
-        if (g.includes("nhãn khoa")) return "Nhãn khoa & Khác";
-        return "Tim mạch & Chống đông";
-      }
-      if (g.includes("nội tiết") || g.includes("đái tháo đường") || g.includes("tuyến giáp") || g.includes("hormon")) return "Nội tiết & Chuyển hóa";
-      if (g.includes("tiêu hóa") || g.includes("gan mật") || g.includes("somatostatin") || g.includes("co mạch tạng") || g.includes("nhuận tràng") || g.includes("tiêu chảy")) return "Tiêu hóa & Gan mật";
       if (g.includes("hô hấp") || g.includes("dị ứng") || g.includes("histamin") || g.includes("leukotriene") || g.includes("giãn phế quản")) return "Hô hấp & Dị ứng";
+      if (g.includes("tiêu hóa") || g.includes("gan mật") || g.includes("somatostatin") || g.includes("co mạch tạng") || g.includes("nhuận tràng") || g.includes("tiêu chảy") || g.includes("tại ruột") || g.includes("co thắt tạng")) return "Tiêu hóa & Gan mật";
+      if (g.includes("tiết niệu") || g.includes("tuyến tiền liệt") || g.includes("bàng quang") || (g.includes("thận") && !g.includes("thượng thận")) || g.includes("điện giải") || g.includes("kiềm - toan") || g.includes("lợi tiểu thẩm thấu")) return "Thận - Tiết niệu & Điện giải";
+      if (g.includes("tim mạch") || g.includes("chẹn") || g.includes("lợi tiểu") || g.includes("chống đông") || g.includes("giãn mạch") || g.includes("nitrat") || g.includes("vận mạch") || g.includes("co bóp") || g.includes("pde-3") || g.includes("pde-5") || g.includes("chống tiêu sợi huyết") || g.includes("chống loạn nhịp") || g.includes("giải độc heparin")) return "Tim mạch & Chống đông";
+      if (g.includes("nội tiết") || g.includes("đái tháo đường") || g.includes("tuyến giáp") || g.includes("kháng giáp") || g.includes("hormon") || g.includes("suy thượng thận")) return "Nội tiết & Chuyển hóa";
       if (g.includes("động kinh") || g.includes("tâm thần") || g.includes("an thần") || g.includes("trầm cảm") || g.includes("benzodiazepin") || g.includes("loạn thần") || g.includes("thần kinh") || g.includes("tiền đình")) return "Thần kinh & Tâm thần";
       if (g.includes("dinh dưỡng") || g.includes("vitamin") || g.includes("khoáng chất")) return "Dinh dưỡng & Vitamin";
-      if (g.includes("cấp cứu") || g.includes("điện giải") || g.includes("dung dịch keo") || g.includes("thận")) return "Thận, Cấp cứu & Điện giải";
-      if (g.includes("cơ xương khớp") || g.includes("gút") || g.includes("loãng xương") || g.includes("bisphosphonate") || g.includes("dmard") || g.includes("rankl")) return "Cơ xương khớp";
-      if (g.includes("tiết niệu") || g.includes("tuyến tiền liệt")) return "Tiết niệu";
-      if (g.includes("corticoid") || g.includes("corticosteroid") || g.includes("miễn dịch")) return "Corticoid & Miễn dịch";
       if (g.includes("ung bướu") || g.includes("huyết học")) return "Ung bướu & Huyết học";
-      if (g.includes("gây mê")) return "Gây mê & Hồi sức";
       if (g.includes("sản khoa")) return "Sản khoa";
       return "Nhóm khác";
     }
@@ -1573,7 +1590,7 @@
         title, titleAscii: stripDiacritics(title),
         sub, subAscii: stripDiacritics(sub),
         full: raw, fullAscii: stripDiacritics(raw),
-        primaryGroup: getPrimaryGroup(d.drugGroup || "")
+        primaryGroup: getPrimaryGroup(d.drugGroup || "", d.id || "")
       };
       drugSearchCache.set(d, cached);
       return cached;
@@ -1582,7 +1599,7 @@
     function renderGroupOptions() {
       const counts = new Map();
       drugs.forEach((d) => {
-        const pg = getPrimaryGroup(d.drugGroup || "");
+        const pg = getPrimaryGroup(d.drugGroup || "", d.id || "");
         counts.set(pg, (counts.get(pg) || 0) + 1);
       });
       const groups = [...counts.keys()].sort((a, b) => a.localeCompare(b, "vi"));
