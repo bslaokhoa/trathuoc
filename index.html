@@ -590,6 +590,44 @@
     }
     .tag-metric { background: #e0f2fe; color: #0369a1; white-space: nowrap; }
     .tag-norenal { background: #dcfce7; color: #166534; white-space: nowrap; }
+    .tag-weight { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; white-space: nowrap; }
+    .chip-btn.weight.active {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #fff;
+    }
+    .weight-section {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .weight-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6d28d9;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .weight-type-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      margin-left: 6px;
+    }
+    .dose-tier.weight-tier { border-color: #e9d5ff; background: #faf5ff; }
+    .dose-tier.weight-tier .dose-tier-label { color: #6d28d9; }
 
     .indication-box {
       background: #f8fafc;
@@ -925,6 +963,7 @@
       <button type="button" class="chip-btn active" data-qfilter="all">Tất cả</button>
       <button type="button" class="chip-btn" data-qfilter="no_renal">Không chỉnh liều thận</button>
       <button type="button" class="chip-btn dialysis" data-qfilter="dialysis">Đang lọc máu (HD/CRRT)</button>
+      <button type="button" class="chip-btn weight" data-qfilter="weight">Chỉnh liều cân nặng</button>
     </div>
 
     <div class="renal-box">
@@ -932,7 +971,7 @@
         <div class="renal-controls">
           <button id="metricToggleBtn" type="button" class="metric-toggle-btn" title="Bấm để đổi giữa CrCl và eGFR">CrCl ⇄</button>
           <div class="gfr-wrap">
-            <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" />
+            <input id="gfrInput" class="input" type="number" min="0" max="200" step="1" placeholder="VD: 35" enterkeyhint="done" />
             <button id="clearGfrBtn" class="clear-inp-btn hidden" type="button" aria-label="Xóa GFR">✕</button>
           </div>
           <button id="toggleCalcBtn" class="btn btn-sm" type="button">Tính eGFR / CrCl</button>
@@ -1124,6 +1163,23 @@
           <input id="renalNote" class="input" placeholder="VD: Không cần chỉnh liều theo CrCl..." />
         </div>
         <div class="form-row">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="weightAdjustChk" />
+            <span>Cần chỉnh / tính liều theo cân nặng</span>
+          </label>
+        </div>
+        <div id="weightTiersSection" class="form-row hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>Các mức chỉnh liều theo cân nặng (kg)</label>
+            <button type="button" id="addWeightTierBtn" class="btn btn-sm">+ Thêm mức cân nặng</button>
+          </div>
+          <div id="weightTierEditorList" style="display:grid; gap:6px;"></div>
+        </div>
+        <div class="form-row">
+          <label for="weightNote">Ghi chú chỉnh liều cân nặng (tùy chọn)</label>
+          <textarea id="weightNote" class="input" rows="2" placeholder="VD: Tính theo cân nặng thực tế (TBW), lưu ý nhẹ cân / béo phì nặng..."></textarea>
+        </div>
+        <div class="form-row">
           <label for="warning">Cảnh báo lâm sàng / Chống chỉ định / Tương tác</label>
           <textarea id="warning" class="input" rows="2"></textarea>
         </div>
@@ -1300,6 +1356,16 @@
         renalTiers = convertLegacyTiers(item, metric);
       }
 
+      const weightNote = String(item.weightNote || "").trim();
+      const weightTiers = Array.isArray(item.weightTiers) ? item.weightTiers.map((t) => ({
+        label: String(t.label || "").trim(),
+        min: t.min !== undefined && t.min !== null && t.min !== "" ? Number(t.min) : null,
+        max: t.max !== undefined && t.max !== null && t.max !== "" ? Number(t.max) : null,
+        weightType: String(t.weightType || "").trim(),
+        dose: String(t.dose || "").trim()
+      })).filter((t) => t.label || t.dose) : [];
+      const weightAdjust = Boolean(item.weightAdjust || weightTiers.length > 0);
+
       const bhytNote = String(item.bhytNote || item.bhytNotes || "").trim();
       const toText = (v, sep = ", ") =>
         Array.isArray(v)
@@ -1316,6 +1382,9 @@
         standardDose,
         renalNote,
         renalTiers,
+        weightAdjust,
+        weightNote,
+        weightTiers,
         warning: String(item.warning || "").trim(),
         icdCodes: toText(item.icdCodes, ", "),
         bhytNote,
@@ -1389,6 +1458,7 @@
     let currentUser = null;
     let canEdit = false;
     let modalTiers = [];
+    let modalWeightTiers = [];
 
     let toastTimer = null;
     function showToast(msg, isErr = false) {
@@ -1579,9 +1649,11 @@
       let cached = drugSearchCache.get(d);
       if (cached) return cached;
       const tierHay = (d.renalTiers || []).map((t) => `${t.label} ${t.dose}`).join(" ");
+      const weightTierHay = (d.weightTiers || []).map((t) => `${t.label} ${t.weightType || ""} ${t.dose}`).join(" ");
       const raw = [
         d.activeIngredient, d.brandNames, d.drugGroup,
         d.standardDose, d.renalNote, tierHay,
+        d.weightNote, weightTierHay,
         d.warning, d.icdCodes, d.bhytNote, d.sources
       ].join(" ").toLowerCase();
       const title = (d.activeIngredient || "").toLowerCase();
@@ -1646,6 +1718,31 @@
       return `<div class="dose-tiers">${mismatchNote}${tierBlocks}${noteBlock}</div>`;
     }
 
+    function buildWeightSectionHtml(d) {
+      const tiers = d.weightTiers || [];
+      const hasAnyWeightData = Boolean(d.weightAdjust || tiers.length || d.weightNote);
+      if (!hasAnyWeightData) return "";
+      const tierBlocks = tiers.map((t) => {
+        const typeBadge = t.weightType ? `<span class="weight-type-pill">${escapeHtml(t.weightType)}</span>` : "";
+        return `
+          <div class="dose-tier weight-tier">
+            <div class="dose-tier-label"><span>${escapeHtml(t.label)}${typeBadge}</span></div>
+            <div class="dose-tier-val">${formatRichText(t.dose)}</div>
+          </div>
+        `;
+      }).join("");
+      const noteBlock = d.weightNote ? `<div class="note-box"><strong>Lưu ý chỉnh liều cân nặng:</strong> ${formatRichText(d.weightNote)}</div>` : "";
+      return `
+        <div class="weight-section">
+          <div class="weight-section-head">
+            <span>Chỉnh liều theo cân nặng</span>
+          </div>
+          ${tierBlocks ? `<div class="dose-tiers">${tierBlocks}</div>` : ""}
+          ${noteBlock}
+        </div>
+      `;
+    }
+
     function buildBhytHtml(d) {
             const icds = (d.icdCodes || "").split(",").map((s) => s.trim()).filter(Boolean);
       const icdChips = icds.length
@@ -1695,6 +1792,9 @@
         const metricTag = d.noRenalAdjust
           ? `<span class="tag tag-norenal">Không chỉnh thận</span>`
           : `<span class="tag tag-metric">${escapeHtml(d.renalMetric || "CrCl")}</span>`;
+        const weightTag = (d.weightAdjust || (d.weightTiers && d.weightTiers.length > 0))
+          ? `<span class="tag tag-weight">Cân nặng</span>`
+          : "";
         return `
           <article class="card compact-card" data-open-detail="${escapeHtml(d.id)}" role="button" tabindex="0">
             <div class="compact-main">
@@ -1703,6 +1803,7 @@
               ${preview ? `<div class="compact-preview ${preview.cls}">${escapeHtml(preview.text)}</div>` : ""}
             </div>
             <div class="compact-right">
+              ${weightTag}
               ${metricTag}
               <span class="compact-chevron" aria-hidden="true">›</span>
             </div>
@@ -1801,6 +1902,7 @@
         if (grp && idx.primaryGroup !== grp) return false;
         if (quickFilter === "no_renal" && !d.noRenalAdjust) return false;
         if (quickFilter === "dialysis" && !(d.renalTiers || []).some((t) => t.isDialysis)) return false;
+        if (quickFilter === "weight" && !d.weightAdjust && !(d.weightTiers && d.weightTiers.length > 0)) return false;
         if (!q) return true;
         return useAsciiOnly ? idx.fullAscii.includes(q) : idx.full.includes(q);
       });
@@ -1855,9 +1957,10 @@
             <div class="indication-title">Liều dùng &amp; Cách dùng theo chỉ định</div>
             <div class="dose-tier-val">${formatRichText(d.standardDose)}</div>
           </div>` : "";
-        body.innerHTML = indicationHtml + buildRenalSectionHtml(d, currentHasGfr, currentGfrVal, currentDialysisMode);
+        body.innerHTML = indicationHtml + buildRenalSectionHtml(d, currentHasGfr, currentGfrVal, currentDialysisMode) + buildWeightSectionHtml(d);
       } else if (activeDetailTab === "warn") {
-        const groupTag = d.drugGroup ? `<div class="note-box"><strong>Nhóm thuốc:</strong> ${escapeHtml(d.drugGroup)}<br><strong>Chỉ số thận:</strong> ${escapeHtml(d.renalMetric || "CrCl")}</div>` : "";
+        const weightInfo = (d.weightAdjust || (d.weightTiers && d.weightTiers.length > 0)) ? `<br><strong>Chỉnh liều cân nặng:</strong> Có` : "";
+        const groupTag = d.drugGroup ? `<div class="note-box"><strong>Nhóm thuốc:</strong> ${escapeHtml(d.drugGroup)}<br><strong>Chỉ số thận:</strong> ${escapeHtml(d.renalMetric || "CrCl")}${weightInfo}</div>` : "";
         const warnHtml = d.warning ? `<div class="warn-box"><strong>⚠ Lưu ý / Cảnh báo:</strong> ${formatRichText(d.warning)}</div>` : `<div class="note-box">Chưa ghi nhận cảnh báo đặc biệt.</div>`;
         body.innerHTML = groupTag + warnHtml;
       } else {
@@ -2018,10 +2121,50 @@
       });
     }
 
+    function renderWeightTierEditor() {
+      const enabled = $("weightAdjustChk").checked;
+      $("weightTiersSection").classList.toggle("hidden", !enabled);
+      const list = $("weightTierEditorList");
+      if (!modalWeightTiers.length) {
+        list.innerHTML = `<div class="meta-info">Chưa có mức cân nặng nào. Bấm "+ Thêm mức cân nặng" để thêm ngưỡng riêng cho thuốc này.</div>`;
+        return;
+      }
+      list.innerHTML = modalWeightTiers.map((t, idx) => `
+        <div class="tier-editor-row" data-wtier-idx="${idx}">
+          <div class="tier-editor-top">
+            <input class="input wtier-label-inp" placeholder="VD: Bình thường (45 – 100 kg)" value="${escapeHtml(t.label || "")}" />
+            <input class="input wtier-min-inp" type="number" step="any" placeholder="Từ (kg)" value="${t.min ?? ""}" title="Cân nặng tối thiểu (kg)" />
+            <input class="input wtier-max-inp" type="number" step="any" placeholder="Đến (kg)" value="${t.max ?? ""}" title="Cân nặng tối đa (kg)" />
+            <input class="input wtier-type-inp" style="max-width:74px;" placeholder="TBW" value="${escapeHtml(t.weightType || "")}" title="Loại cân nặng (TBW/IBW/ABW)" />
+            <button type="button" class="btn btn-sm btn-danger wtier-del-btn">Xóa</button>
+          </div>
+          <textarea class="input wtier-dose-inp" rows="2" placeholder="Liều dùng ở mức cân nặng này">${escapeHtml(t.dose || "")}</textarea>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".tier-editor-row").forEach((row) => {
+        const idx = Number(row.dataset.wtierIdx);
+        row.querySelector(".wtier-label-inp").addEventListener("input", (e) => { modalWeightTiers[idx].label = e.target.value; });
+        row.querySelector(".wtier-min-inp").addEventListener("input", (e) => { modalWeightTiers[idx].min = e.target.value === "" ? null : Number(e.target.value); });
+        row.querySelector(".wtier-max-inp").addEventListener("input", (e) => { modalWeightTiers[idx].max = e.target.value === "" ? null : Number(e.target.value); });
+        row.querySelector(".wtier-type-inp").addEventListener("input", (e) => { modalWeightTiers[idx].weightType = e.target.value; });
+        row.querySelector(".wtier-dose-inp").addEventListener("input", (e) => { modalWeightTiers[idx].dose = e.target.value; });
+        row.querySelector(".wtier-del-btn").addEventListener("click", () => {
+          modalWeightTiers.splice(idx, 1);
+          renderWeightTierEditor();
+        });
+      });
+    }
+
     $("noRenalAdjustChk").addEventListener("change", renderTierEditor);
     $("addTierBtn").addEventListener("click", () => {
       modalTiers.push({ label: "", min: null, max: null, isDialysis: false, dose: "" });
       renderTierEditor();
+    });
+    $("weightAdjustChk").addEventListener("change", renderWeightTierEditor);
+    $("addWeightTierBtn").addEventListener("click", () => {
+      modalWeightTiers.push({ label: "", min: null, max: null, weightType: "TBW", dose: "" });
+      renderWeightTierEditor();
     });
 
     function openAdd() {
@@ -2040,6 +2183,10 @@
         { label: "CrCl < 30 mL/phút", min: 0, max: 29.9, isDialysis: false, dose: "" }
       ];
       renderTierEditor();
+      $("weightAdjustChk").checked = false;
+      $("weightNote").value = "";
+      modalWeightTiers = [];
+      renderWeightTierEditor();
       $("warning").value = "";
       $("icdCodes").value = "";
       $("bhytNote").value = "";
@@ -2063,6 +2210,11 @@
       $("renalNote").value = item.renalNote || "";
       modalTiers = (item.renalTiers || []).map((t) => ({ ...t }));
       renderTierEditor();
+      const hasWt = Boolean(item.weightAdjust || (item.weightTiers && item.weightTiers.length));
+      $("weightAdjustChk").checked = hasWt;
+      $("weightNote").value = item.weightNote || "";
+      modalWeightTiers = (item.weightTiers || []).map((t) => ({ ...t }));
+      renderWeightTierEditor();
       $("warning").value = item.warning || "";
       $("icdCodes").value = item.icdCodes || "";
       $("bhytNote").value = item.bhytNote || "";
@@ -2093,6 +2245,7 @@
       const existingId = $("drugId").value;
       const id = existingId || (slugify(activeIngredient) + "-" + Math.random().toString(36).slice(2, 6));
       const noRenalAdjust = $("noRenalAdjustChk").checked;
+      const weightAdjust = $("weightAdjustChk").checked;
       const record = normalizeRecord({
         id,
         activeIngredient,
@@ -2103,6 +2256,9 @@
         standardDose: $("standardDose").value.trim(),
         renalNote: $("renalNote").value.trim(),
         renalTiers: noRenalAdjust ? [] : modalTiers.filter((t) => (t.label || "").trim() || (t.dose || "").trim()),
+        weightAdjust,
+        weightNote: $("weightNote").value.trim(),
+        weightTiers: weightAdjust ? modalWeightTiers.filter((t) => (t.label || "").trim() || (t.dose || "").trim()) : [],
         warning: $("warning").value.trim(),
         icdCodes: $("icdCodes").value.trim(),
         bhytNote: $("bhytNote").value.trim(),
@@ -2156,6 +2312,9 @@
     $("gfrInput").addEventListener("input", () => {
       clearTimeout(gfrDebounceTimer);
       gfrDebounceTimer = setTimeout(render, 150);
+    });
+    $("gfrInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); clearTimeout(gfrDebounceTimer); render(); e.target.blur(); }
     });
 
     let lastCalcEgfr = null;
